@@ -536,6 +536,40 @@ body.hard .ovr,body.hard .ovc,body.hard .stl{display:none}
 .ps-b b{font-size:20px;line-height:1}
 .ps-b.f{border-bottom-color:var(--ball)}.ps-b.f b{color:var(--ink)}
 .ps-b.o{border-bottom-color:var(--yel);background:color-mix(in srgb,var(--yel) 10%,var(--surf))}.ps-b.o b{font-size:13px;color:var(--yel);font-style:normal;font-family:Archivo,system-ui,sans-serif;font-weight:700}
+/* spin animations */
+.reel.reel-live{height:118px;overflow:visible}
+.sp-stage{position:relative;height:118px;display:grid;place-items:center;overflow:hidden;text-transform:none}
+/* channel surf */
+.sp-ch{background:#06141a;border:2px solid var(--line)}
+.ch-num{position:absolute;top:6px;right:10px;font:700 14px Archivo,system-ui,sans-serif;color:var(--win);letter-spacing:.08em;text-shadow:0 0 6px var(--win)}
+.ch-tv{display:grid;justify-items:center;gap:6px}
+.ch-name{font-size:clamp(34px,8vw,50px);text-transform:uppercase;color:#fff;text-shadow:-2px 0 rgba(255,70,70,.6),2px 0 rgba(40,220,255,.6)}
+.ch-l3 span{display:inline-block;background:var(--pur);color:#fff;font:700 12px Archivo,system-ui,sans-serif;letter-spacing:.12em;padding:3px 12px;clip-path:polygon(6px 0,100% 0,calc(100% - 6px) 100%,0 100%)}
+.ch-static{position:absolute;inset:-20%;opacity:0;pointer-events:none;background:repeating-radial-gradient(circle at 30% 40%,rgba(255,255,255,.7) 0 1px,transparent 1px 3px),repeating-linear-gradient(0deg,rgba(255,255,255,.25) 0 2px,transparent 2px 4px);animation:noise .1s steps(3) infinite}
+.sp-ch.fuzz .ch-static{opacity:.85}.sp-ch.fuzz .ch-tv{filter:blur(3px)}
+.sp-ch.lock{animation:lockin .5s ease-out}.sp-ch.lock .ch-l3 span{background:var(--yel);color:var(--bg);font-size:18px;font-family:"Saira Condensed",Archivo,sans-serif;font-style:italic;letter-spacing:0;animation:in .4s}
+@keyframes lockin{0%{filter:brightness(2.2) contrast(1.4)}100%{filter:none}}
+/* lottery */
+.sp-lot canvas{position:absolute;left:0;top:0;width:58%;height:100%}
+.lot-out{position:absolute;right:0;top:0;width:42%;height:100%;display:grid;place-items:center}
+.lot-ball{width:58px;height:58px;border-radius:50%;background:var(--yel);color:var(--bg);display:grid;place-items:center;font-size:30px;transform:translateX(-160%) scale(.4);opacity:0;transition:transform .45s cubic-bezier(.3,1.4,.5,1),opacity .2s;grid-area:1/1}
+.sp-lot.drop .lot-ball{transform:none;opacity:1}
+.lot-res{grid-area:1/1;display:grid;justify-items:center;opacity:0;transform:scale(.3);transition:transform .45s cubic-bezier(.3,1.5,.5,1),opacity .2s}
+.sp-lot.open .lot-ball{transform:scale(2.4);opacity:0}
+.sp-lot.open .lot-res{opacity:1;transform:none}
+.lot-team{font-size:clamp(24px,6vw,36px);text-transform:uppercase;line-height:1}
+.lot-dec{font-size:22px;color:var(--yel)}
+/* split-flap */
+.sp-flap{gap:8px;align-content:center}
+.fl-row{display:flex;gap:3px;justify-content:center;flex-wrap:nowrap}
+.fl-c{position:relative;display:grid;place-items:center;width:clamp(20px,5.4vw,30px);height:clamp(32px,8.4vw,44px);background:#0a1316;color:#fff;font:800 clamp(18px,5vw,28px)/1 "Saira Condensed",Archivo,sans-serif;border-radius:3px;box-shadow:inset 0 -2px 0 rgba(0,0,0,.5)}
+.fl-c::after{content:"";position:absolute;left:0;right:0;top:50%;height:1px;background:rgba(0,0,0,.65)}
+.fl-c.sp{background:none;box-shadow:none;width:10px}.fl-c.sp::after{display:none}
+.fl-c.flip{animation:flapc .055s linear}
+@keyframes flapc{0%{transform:rotateX(0)}50%{transform:rotateX(80deg);filter:brightness(.6)}100%{transform:rotateX(0)}}
+.fl-c.set{color:var(--yel);animation:none}
+.fl-dec .fl-c{height:clamp(26px,7vw,34px);font-size:clamp(15px,4.2vw,22px)}
+.fl-dec .fl-c.set{color:var(--ball)}
 </style>
 
 <header class="bar"><div class="wrap"><button class="logo disp" id="homeBtn">The <b>Dynasty</b></button><button class="ghost" id="resetBtn" hidden>New game</button></div></header>
@@ -549,7 +583,7 @@ const $=s=>document.querySelector(s);
 const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const app=$('#app');
 const SAVE='dynasty-v1';
-const VERSION='0.35';
+const VERSION='0.36';
 const POS=['PG','SG','SF','PF','C'];
 const NB={PG:['SG'],SG:['PG','SF'],SF:['SG','PF'],PF:['SF','C'],C:['PF']};
 const natPos=p=>p.np||p.pos;
@@ -760,13 +794,53 @@ function listPool(){
 function spin(isReroll){
   if(isReroll){if(!S.rerolls)return;S.rerolls--}
   const target=poolKeys[Math.floor(rnd()*poolKeys.length)];
-  const reel=$('#reel'),dec=$('#dec');$('#list').innerHTML='';
-  app.querySelectorAll('.spinrow button').forEach(b=>b.disabled=true);
-  let n=0;const total=16;
-  const tick=()=>{const k=n<total-1?poolKeys[Math.floor(rnd()*poolKeys.length)]:target;const nm=poolName(k);
-    reel.innerHTML=`<span>${esc(nm.team)}</span>`;dec.textContent=nm.dec;reel.firstChild.animate([{transform:'translateY(-40%)',opacity:.3},{transform:'none',opacity:1}],{duration:n<total-1?90:380,easing:'cubic-bezier(.2,.8,.2,1)'});
-    n++;if(n<total)setTimeout(tick,40+n*n*1.6);else{S.spin=target;save();setTimeout(()=>draft(),420)}};
+  $('#list').innerHTML='';app.querySelectorAll('.spinrow button,.autorow button').forEach(b=>b.disabled=true);
+  const done=()=>{S.spin=target;save();draft()};
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches)return done();
+  const kinds=[spinChannel,spinLottery,spinFlap];
+  kinds[window.__spinKind??Math.floor(rnd()*kinds.length)](target,done);
+}
+function spinStage(cls){const reel=$('#reel'),dec=$('#dec');dec.textContent='';reel.classList.add('reel-live');reel.innerHTML=`<div class="sp-stage ${cls}"></div>`;return reel.firstChild}
+const rndKey=()=>poolKeys[Math.floor(rnd()*poolKeys.length)];
+/* 1. channel surfing: quick TV channels with static between, then the picture locks in */
+function spinChannel(target,done){
+  const st=spinStage("sp-ch");let n=0;const total=11;
+  const show=(k,last)=>{const nm=poolName(k);const ch=String(2+Math.floor(rnd()*97)).padStart(2,'0');
+    st.innerHTML=`<div class="ch-num">CH ${last?'82':ch}</div><div class="ch-tv"><div class="ch-name disp">${esc(nm.team)}</div><div class="ch-l3"><span>${last?esc(nm.dec):'LIVE'}</span></div></div><div class="ch-static"></div>`;
+    if(last)st.classList.add('lock')};
+  const tick=()=>{st.classList.add('fuzz');setTimeout(()=>{st.classList.remove('fuzz');const last=n>=total-1;show(last?target:rndKey(),last);n++;
+    if(!last)setTimeout(tick,45+n*n*1.5);else setTimeout(done,750)},60)};
   tick();
+}
+/* 2. lottery: numbered balls bounce in a drum, one rolls out and opens */
+function spinLottery(target,done){
+  const st=spinStage('sp-lot');const nm=poolName(target);
+  st.innerHTML=`<canvas></canvas><div class="lot-out"><div class="lot-ball disp">?</div><div class="lot-res"><div class="disp lot-team">${esc(nm.team)}</div><div class="disp lot-dec">${esc(nm.dec)}</div></div></div>`;
+  const cv=st.querySelector('canvas'),ctx=cv.getContext('2d');const W=cv.width=cv.clientWidth*2,H=cv.height=cv.clientHeight*2;
+  const cs=getComputedStyle(document.documentElement);const colB=cs.getPropertyValue('--ball').trim(),colY=cs.getPropertyValue('--yel').trim(),colP=cs.getPropertyValue('--pur').trim(),colI=cs.getPropertyValue('--ink').trim();
+  const cx=W*.5,cy=H*.5,R=Math.min(W*.36,H*.46),br=R*.17;
+  const B=[...Array(11)].map((_,i)=>({x:cx+(rnd()-.5)*R,y:cy+(rnd()-.5)*R,vx:(rnd()-.5)*16,vy:(rnd()-.5)*16,n:Math.floor(rnd()*30)+1,c:i===0?colY:i%2?colB:colP}));
+  const t0=performance.now();let out=false;
+  const f=now=>{const t=now-t0;ctx.clearRect(0,0,W,H);
+    ctx.lineWidth=4;ctx.strokeStyle=colI;ctx.globalAlpha=.35;ctx.beginPath();ctx.arc(cx,cy,R,0,Math.PI*2);ctx.stroke();ctx.globalAlpha=1;
+    B.forEach((b,i)=>{if(i===0&&out)return;b.vy+=.5;b.x+=b.vx;b.y+=b.vy;const dx=b.x-cx,dy=b.y-cy,d=Math.hypot(dx,dy);
+      if(d>R-br){const nx=dx/d,ny=dy/d,dot=b.vx*nx+b.vy*ny;b.vx-=2*dot*nx;b.vy-=2*dot*ny;b.x=cx+nx*(R-br);b.y=cy+ny*(R-br);b.vx+=(rnd()-.5)*6;b.vy-=rnd()*7}
+      ctx.fillStyle=b.c;ctx.beginPath();ctx.arc(b.x,b.y,br,0,Math.PI*2);ctx.fill();ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(b.x,b.y,br*.55,0,Math.PI*2);ctx.fill();
+      ctx.fillStyle='#06181C';ctx.font=`700 ${br*.7}px Archivo,sans-serif`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(b.n,b.x,b.y+1)});
+    if(t>1300&&!out){out=true;st.classList.add('drop')}
+    if(t<2100&&st.isConnected)requestAnimationFrame(f)};
+  requestAnimationFrame(f);
+  setTimeout(()=>st.classList.add('open'),1750);setTimeout(done,2500);
+}
+/* 3. split-flap scoreboard: every letter clicks through the alphabet into place */
+function spinFlap(target,done){
+  const st=spinStage('sp-flap');const nm=poolName(target);
+  const row=(txt,cls)=>`<div class="fl-row ${cls}">${[...txt.toUpperCase()].map(ch=>`<span class="fl-c${ch===' '?' sp':''}" data-ch="${esc(ch)}">${ch===' '?'':'A'}</span>`).join('')}</div>`;
+  st.innerHTML=row(nm.team,'fl-team')+row(nm.dec,'fl-dec');
+  const AL='ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';const cells=[...st.querySelectorAll('.fl-c:not(.sp)')];let left=cells.length;
+  cells.forEach((c,i)=>{const stopAt=420+i*70+rnd()*120;const t0=performance.now();
+    const step=()=>{if(!c.isConnected)return;const el=performance.now()-t0;if(el>=stopAt){c.textContent=c.dataset.ch;c.classList.add('set');if(--left===0)setTimeout(done,650);return}
+      c.textContent=AL[Math.floor(rnd()*AL.length)];c.classList.remove('flip');void c.offsetWidth;c.classList.add('flip');setTimeout(step,55)};step()});
 }
 
 /* ---------- team model ---------- */
