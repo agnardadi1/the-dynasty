@@ -583,7 +583,7 @@ const $=s=>document.querySelector(s);
 const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const app=$('#app');
 const SAVE='dynasty-v1';
-const VERSION='0.36';
+const VERSION='0.37';
 const POS=['PG','SG','SF','PF','C'];
 const NB={PG:['SG'],SG:['PG','SF'],SF:['SG','PF'],PF:['SF','C'],C:['PF']};
 const natPos=p=>p.np||p.pos;
@@ -797,8 +797,7 @@ function spin(isReroll){
   $('#list').innerHTML='';app.querySelectorAll('.spinrow button,.autorow button').forEach(b=>b.disabled=true);
   const done=()=>{S.spin=target;save();draft()};
   if(matchMedia('(prefers-reduced-motion: reduce)').matches)return done();
-  const kinds=[spinChannel,spinLottery,spinFlap];
-  kinds[window.__spinKind??Math.floor(rnd()*kinds.length)](target,done);
+  spinFlap(target,done);
 }
 function spinStage(cls){const reel=$('#reel'),dec=$('#dec');dec.textContent='';reel.classList.add('reel-live');reel.innerHTML=`<div class="sp-stage ${cls}"></div>`;return reel.firstChild}
 const rndKey=()=>poolKeys[Math.floor(rnd()*poolKeys.length)];
