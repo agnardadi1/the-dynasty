@@ -414,6 +414,7 @@ tr.me td{background:color-mix(in srgb,var(--ball) 16%,transparent)}
 @media(max-width:520px){.bal-g{grid-template-columns:repeat(3,minmax(0,1fr))}}
 .hint{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px;font-size:12px;font-weight:600;color:var(--mute)}
 .hint .hg{color:var(--win)}.hint .hc{color:var(--loss)}
+body.hard .ovr,body.hard .ovc{display:none}
 </style>
 
 <header class="bar"><div class="wrap"><button class="logo disp" id="homeBtn">The <b>Dynasty</b></button><button class="ghost" id="resetBtn" hidden>New game</button></div></header>
@@ -427,7 +428,7 @@ const $=s=>document.querySelector(s);
 const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const app=$('#app');
 const SAVE='dynasty-v1';
-const VERSION='0.26';
+const VERSION='0.27';
 const POS=['PG','SG','SF','PF','C'];
 const NB={PG:['SG'],SG:['PG','SF'],SF:['SG','PF'],PF:['SF','C'],C:['PF']};
 const natPos=p=>p.np||p.pos;
@@ -506,6 +507,7 @@ function staff(){
   $('#go').onclick=startSeason;$('#back').onclick=()=>{S.phase='review';save();render()};
 }
 function render(){
+  document.body.classList.toggle('hard',!!S&&S.phase!=='home'&&diff()==='hard');
   $('#resetBtn').hidden=!S||S.phase==='home';
   if(!S||S.phase==='home')return home();
   if(S.phase==='draft')return draft();
@@ -537,7 +539,7 @@ function home(){
   const cfg={po:true,len:7,dt:'spin',diff:'medium'};
   try{Object.assign(cfg,JSON.parse(localStorage.getItem('dynasty-cfg')||'{}'))}catch(e){}
   const paint=()=>{app.querySelectorAll('.sw').forEach(x=>{x.classList.toggle('on',cfg.po);x.setAttribute('aria-checked',cfg.po)});app.querySelectorAll('.seg.len').forEach(x=>x.classList.toggle('off',!cfg.po));app.querySelectorAll('.seg.len button').forEach(x=>x.classList.toggle('on',+x.dataset.len===cfg.len));app.querySelectorAll('.seg.dt button').forEach(x=>x.classList.toggle('on',x.dataset.dt===cfg.dt));app.querySelectorAll('.seg.df button').forEach(x=>x.classList.toggle('on',x.dataset.df===cfg.diff));
-    app.querySelectorAll('.dfhint').forEach(x=>x.textContent={easy:'Balance meters plus a tip on every player',medium:'Balance meters, no tips',hard:'No balance help. Trust your eye'}[cfg.diff]);
+    app.querySelectorAll('.dfhint').forEach(x=>x.textContent={easy:'Balance meters plus a tip on every player',medium:'Balance meters, no tips',hard:'No balance help and no overall ratings. Just the box score'}[cfg.diff]);
     app.querySelectorAll('.dthint').forEach(x=>x.textContent=cfg.dt==='snake'?'Pick in turn with 29 teams, 12 rounds':'Spin for your 12, then the league drafts the rest');
     app.querySelectorAll('.pohint').forEach(x=>x.textContent=cfg.po?`Top 16 teams, best of ${cfg.len}`:'Regular season only')};
   paint();
@@ -553,8 +555,8 @@ function home(){
   const r=$('#resume');if(r)r.onclick=()=>{S=saved;render()};
 }
 
-function slotRow(lab,p,pop,oop){return `<div class="slot ${p?'f':''} ${pop?'pop':''}"><div class="ps">${lab}</div>${p?`<div><div class="nm">${esc(p.n)}</div><div class="yr">${esc(shortTeam(p.y,p.t))} · ${esc(natPos(p).join('/'))}${oop?' · <span class="oop">out of position</span>':''}</div></div><div class="ovr">${p.ovr}</div>`:'<div class="yr">Open</div><div></div>'}</div>`}
-function playerRow(p,i,dis,hint){return `<button class="pl" data-id="${esc(p.id)}" ${dis?'disabled':''} style="animation-delay:${i*30}ms"><div><div class="nm">${esc(p.n)} <span class="meta">${p.y-1}–${String(p.y).slice(2)} · ${esc(natPos(p).join('/'))}</span></div><div class="meta">${p.s[0]} pts · ${p.s[1]} reb · ${p.s[2]} ast · ${p.s[3]} stl · ${p.s[4]} blk</div>${p.tags.length?`<div class="tags">${p.tags.map(t=>`<span class="tag">${esc(t)}</span>`).join('')}</div>`:''}${hint||''}</div><div class="ovr">${p.ovr}</div></button>`}
+function slotRow(lab,p,pop,oop){return `<div class="slot ${p?'f':''} ${pop?'pop':''}"><div class="ps">${lab}</div>${p?`<div><div class="nm">${esc(p.n)}</div><div class="yr">${esc(shortTeam(p.y,p.t))} · ${esc(natPos(p).join('/'))} · age ${p.age}${oop?' · <span class="oop">out of position</span>':''}</div></div><div class="ovr">${p.ovr}</div>`:'<div class="yr">Open</div><div></div>'}</div>`}
+function playerRow(p,i,dis,hint){return `<button class="pl" data-id="${esc(p.id)}" ${dis?'disabled':''} style="animation-delay:${i*30}ms"><div><div class="nm">${esc(p.n)} <span class="meta">${p.y-1}–${String(p.y).slice(2)} · ${esc(natPos(p).join('/'))} · age ${p.age}</span></div><div class="meta">${p.s[0]} pts · ${p.s[1]} reb · ${p.s[2]} ast · ${p.s[3]} stl · ${p.s[4]} blk</div>${p.tags.length?`<div class="tags">${p.tags.map(t=>`<span class="tag">${esc(t)}</span>`).join('')}</div>`:''}${hint||''}</div><div class="ovr">${p.ovr}</div></button>`}
 function slotsHtml(anim){
   const m=MODES[S.mode];let h='';
   m.slots.forEach((pos,i)=>{
@@ -666,7 +668,8 @@ function snake(lastSlot){
   const tr=$('#toReview');if(tr)tr.onclick=()=>{S.phase='review';save();render();scrollTo(0,0)};
   if(done)return;
   const draw=()=>{const taken=snakeTaken();const q=snQuery.trim().toLowerCase();
-    const ps=BEST.filter(p=>!taken.has(p.n)&&openSlots(p).length&&(snFilter==='All'||natPos(p).includes(snFilter))&&(!q||p.n.toLowerCase().includes(q))).slice(0,30);
+    const src=diff()==='hard'?BEST.slice().sort((a,b)=>b.s[0]-a.s[0]):BEST;
+    const ps=src.filter(p=>!taken.has(p.n)&&openSlots(p).length&&(snFilter==='All'||natPos(p).includes(snFilter))&&(!q||p.n.toLowerCase().includes(q))).slice(0,30);
     $('#list').innerHTML=ps.length?ps.map((p,i)=>`<div class="plw">${playerRow(p,Math.min(i,8),false,hintFor(p,openSlots(p)[0].i))}<div class="chooser" hidden></div></div>`).join(''):'<div class="empty">No available players match.</div>';
     $('#list').querySelectorAll('.pl').forEach(b=>b.onclick=()=>{const p=byId[b.dataset.id];const os=openSlots(p);
       const ch=b.nextElementSibling,open=!ch.hidden;$('#list').querySelectorAll('.chooser').forEach(c=>c.hidden=true);$('#list').querySelectorAll('.pl').forEach(x=>x.classList.remove('sel'));if(open)return;b.classList.add('sel');
@@ -837,7 +840,7 @@ function review(){
   const rot=userRotation();const st=strength(rot);
   const avg=S.roster.reduce((a,id)=>a+byId[id].ovr,0)/S.roster.length;const A=analysis(rot,st);
   app.innerHTML=`<div class="screen wrap" style="padding-block:28px;max-width:760px">
-   <div class="report"><div class="grade disp">${A.g}</div><div><div class="sub" style="margin:0">Draft grade · average OVR ${avg.toFixed(0)}</div><h2 class="h2 disp" style="font-size:clamp(30px,6vw,42px);margin:4px 0 0">${A.head}</h2></div></div>
+   <div class="report"><div class="grade disp">${A.g}</div><div><div class="sub" style="margin:0">Draft grade${diff()==='hard'?'':` · average OVR ${avg.toFixed(0)}`}</div><h2 class="h2 disp" style="font-size:clamp(30px,6vw,42px);margin:4px 0 0">${A.head}</h2></div></div>
    <div class="takes">${A.plus.map(t=>`<p class="take up">${t}</p>`).join('')}${A.minus.map(t=>`<p class="take dn">${t}</p>`).join('')}</div>
    ${diff()==='hard'?'':`<div style="margin-top:18px">${balanceHtml(st.jobs,st.usage/st.ballCap)}</div>`}
    <div class="slots" style="margin-top:22px">${slotsHtml()}</div>
@@ -1047,9 +1050,9 @@ function openBox(g){
 function openTeam(i){
   const se=S.season,t=se.teams[i],rec=se.rec[i];const st=STR[i]||strength(t.rot);
   const rows=t.rot.filter(r=>r.id!=='bench').map((r,k)=>{const p=byId[r.id];const si=t.slots?t.slots.indexOf(r.id):-1;const sl=MODES[t.slots&&t.slots.length===12?'twelve':'five'].slots;const slot=si<0?(t.slots?'6M':''):(sl[si]==='FLEX'?'X':sl[si]);
-    return `<tr><td class="l">${slot?`<b style="color:var(--ball)">${slot}</b> `:''}${esc(p.n)}${r.oop?' <span class="oop">oop</span>':''}</td><td>'${String(p.y).slice(2)} ${esc(nick(DB.teams[p.y+'-'+p.t]||p.t))}</td><td>${Math.round(r.m)}</td><td><b>${p.ovr}</b></td></tr>`}).join('');
+    return `<tr><td class="l">${slot?`<b style="color:var(--ball)">${slot}</b> `:''}${esc(p.n)}${r.oop?' <span class="oop">oop</span>':''}</td><td>'${String(p.y).slice(2)} ${esc(nick(DB.teams[p.y+'-'+p.t]||p.t))}</td><td>${Math.round(r.m)}</td><td class="ovc"><b>${p.ovr}</b></td></tr>`}).join('');
   $('#sheetBody').innerHTML=`<div class="bxhead"><div><div class="sub" style="margin:0">${rec.w}–${rec.l} · net ${st.net>=0?'+':''}${st.net.toFixed(1)}${t.coach?` · ${esc(t.coach)}`:''}</div><div class="disp" style="font-size:30px">${esc(t.name)}</div></div></div>
-   <div class="scroll"><table><thead><tr><th class="l">Player</th><th>Season</th><th>Min</th><th>OVR</th></tr></thead><tbody>${rows}</tbody></table></div>
+   <div class="scroll"><table><thead><tr><th class="l">Player</th><th>Season</th><th>Min</th><th class="ovc">OVR</th></tr></thead><tbody>${rows}</tbody></table></div>
    <div style="margin-top:20px"><button class="btn sec" id="closeSheet" style="width:100%">Close</button></div>`;
   $('#sheet').classList.add('on');$('#scrim').classList.add('on');$('#closeSheet').onclick=closeBox;
 }
@@ -1066,7 +1069,7 @@ function openMinutes(){
   const total=rot.reduce((a,r)=>a+r.m,0);
   $('#sheetBody').innerHTML=`<div class="bxhead"><div><div class="sub" style="margin:0">Total ${total} of 240 · projected net ${STR[0].net>=0?'+':''}${STR[0].net.toFixed(1)}</div><div class="disp" style="font-size:30px">Minutes</div></div><button class="btn sec" id="autoM" style="min-height:40px;padding:0 16px">Auto</button></div>
    <p class="sub" style="margin:0 0 12px">${tw?'Past 36 minutes a player tires and gets less effective, and heavy minutes raise his injury risk.':'Minutes you take from a starter go to the random bench, and the other way around.'}</p>
-   <div class="mins">${rot.map(r=>{const p=byId[r.id];const bench=r.id==='bench';const hurt=inj[r.id]>0;return `<div class="mrow ${hurt?'hurt':''}"><div class="mn"><b>${bench?'Bench (random)':esc(p.n)}</b><span class="meta">${bench?'covers the rest':`${p.ovr} OVR${hurt?` · <span class="oop">out ${inj[r.id]} games</span>`:''}${tw&&r.m>36?' · <span class="oop">tiring</span>':''}`}</span></div>${bench?'':`<button class="mb" data-id="${esc(r.id)}" data-d="-2" aria-label="Fewer minutes">−</button>`}<div class="mv disp">${r.m}</div>${bench?'':`<button class="mb" data-id="${esc(r.id)}" data-d="2" aria-label="More minutes">+</button>`}</div>`}).join('')}</div>
+   <div class="mins">${rot.map(r=>{const p=byId[r.id];const bench=r.id==='bench';const hurt=inj[r.id]>0;return `<div class="mrow ${hurt?'hurt':''}"><div class="mn"><b>${bench?'Bench (random)':esc(p.n)}</b><span class="meta">${bench?'covers the rest':`${diff()==='hard'?'':p.ovr+' OVR'}${hurt?` · <span class="oop">out ${inj[r.id]} games</span>`:''}${tw&&r.m>36?' · <span class="oop">tiring</span>':''}`}</span></div>${bench?'':`<button class="mb" data-id="${esc(r.id)}" data-d="-2" aria-label="Fewer minutes">−</button>`}<div class="mv disp">${r.m}</div>${bench?'':`<button class="mb" data-id="${esc(r.id)}" data-d="2" aria-label="More minutes">+</button>`}</div>`}).join('')}</div>
    <div style="margin-top:20px"><button class="btn" id="closeSheet" style="width:100%">Done</button></div>`;
   $('#sheet').classList.add('on');$('#scrim').classList.add('on');
   $('#closeSheet').onclick=()=>{closeBox();season()};
