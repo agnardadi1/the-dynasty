@@ -441,6 +441,19 @@ body.hard .ovr,body.hard .ovc,body.hard .stl{display:none}
 .tip{display:flex;align-items:center;justify-content:space-between;gap:12px;background:color-mix(in srgb,var(--yel) 14%,var(--surf));border-left:4px solid var(--yel);padding:10px 12px;margin:14px 0 12px;font-size:14px;animation:in .4s;transition:opacity .25s,transform .25s}
 .tip.gone{opacity:0;transform:translateY(-6px)}
 .tip-x{flex:none;font-weight:700;color:var(--yel);padding:8px 4px;min-height:40px}
+.intro{background:var(--surf);padding:20px;border-left:6px solid var(--yel)}
+.introN{font-size:clamp(64px,16vw,110px);color:var(--yel);margin:4px 0 8px}
+.mypicks{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin-top:8px}
+.mypicks span{background:var(--bg);padding:8px 6px;text-align:center;font-weight:700;font-variant-numeric:tabular-nums;display:grid}
+.mypicks small{font-size:11px;color:var(--mute);font-weight:600}
+.ticker{display:grid;gap:4px}
+.tk{display:grid;grid-template-columns:44px 72px minmax(0,1fr) auto;gap:8px;align-items:center;padding:9px 12px;background:var(--surf);font-size:14px}
+.tk b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tkn{color:var(--mute);font-variant-numeric:tabular-nums}.tkt{color:var(--ball);font-weight:600}.tky{color:var(--mute);font-size:12px;white-space:nowrap}
+.tk.new{animation:tkin .4s cubic-bezier(.2,.8,.2,1);border-left:3px solid var(--yel)}
+.tk.mine{background:color-mix(in srgb,var(--ball) 18%,var(--surf))}
+@keyframes tkin{from{opacity:0;transform:translateX(-14px)}to{opacity:1;transform:none}}
+@media(max-width:420px){.mypicks{grid-template-columns:repeat(4,minmax(0,1fr))}.tk{grid-template-columns:40px 64px minmax(0,1fr)}.tky{display:none}}
 </style>
 
 <header class="bar"><div class="wrap"><button class="logo disp" id="homeBtn">The <b>Dynasty</b></button><button class="ghost" id="resetBtn" hidden>New game</button></div></header>
@@ -454,7 +467,7 @@ const $=s=>document.querySelector(s);
 const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const app=$('#app');
 const SAVE='dynasty-v1';
-const VERSION='0.30';
+const VERSION='0.31';
 const POS=['PG','SG','SF','PF','C'];
 const NB={PG:['SG'],SG:['PG','SF'],SF:['SG','PF'],PF:['SF','C'],C:['PF']};
 const natPos=p=>p.np||p.pos;
@@ -576,7 +589,7 @@ function home(){
   app.querySelectorAll('.seg.df button').forEach(b=>b.onclick=()=>{cfg.diff=b.dataset.df;paint();try{localStorage.setItem('dynasty-cfg',JSON.stringify(cfg))}catch(e){}});
   app.querySelectorAll('[data-start]').forEach(b=>b.onclick=()=>{try{localStorage.setItem('dynasty-cfg',JSON.stringify(cfg))}catch(e){}
     const m=b.dataset.start;S={phase:'draft',mode:m,cfg:{...cfg},roster:MODES[m].slots.map(()=>null),spin:null,rerolls:2};
-    if(m==='twelve'&&cfg.dt==='snake'){S.phase='snake';S.sn={ord:shuffle([...Array(30).keys()]),pick:0,r:[...Array(30)].map(()=>Array(12).fill(null)),log:[]};snakeAdvance()}
+    if(m==='twelve'&&cfg.dt==='snake'){S.phase='snake';S.sn={ord:shuffle([...Array(30).keys()]),pick:0,r:[...Array(30)].map(()=>Array(12).fill(null)),log:[]}}
     save();render();scrollTo(0,0)});
   $('#howBtn').onclick=()=>guide();if(!seen('guide'))setTimeout(()=>guide(),250);
   const r=$('#resume');if(r)r.onclick=()=>{S=saved;render()};
@@ -674,15 +687,49 @@ function aiDraft(){
 /* ---------- snake draft ---------- */
 function snakeTeamAt(k){const sn=S.sn;const r=Math.floor(k/30),i=k%30;return (r%2?sn.ord.slice().reverse():sn.ord)[i]}
 function snakeTaken(){const t=new Set();S.sn.r.forEach((ro,ti)=>(ti===0?S.roster:ro).forEach(id=>id&&t.add(byId[id].n)));return t}
-function snakeAdvance(){
-  const sn=S.sn;const taken=snakeTaken();const slots=MODES.twelve.slots;
-  while(sn.pick<360&&snakeTeamAt(sn.pick)!==0){const t=snakeTeamAt(sn.pick);const ro=sn.r[t];
-    const best=bestFit(ro,slots,BEST.filter(p=>!taken.has(p.n)).slice(0,14))||bestFit(ro,slots,BEST.filter(p=>!taken.has(p.n)));
-    ro[best.i]=best.p.id;taken.add(best.p.n);sn.log.push({k:sn.pick,t,id:best.p.id});sn.pick++}
+function aiPickOne(taken){const sn=S.sn;const slots=MODES.twelve.slots;const t=snakeTeamAt(sn.pick);const ro=sn.r[t];
+  const best=bestFit(ro,slots,BEST.filter(p=>!taken.has(p.n)).slice(0,14))||bestFit(ro,slots,BEST.filter(p=>!taken.has(p.n)));
+  ro[best.i]=best.p.id;taken.add(best.p.n);sn.log.push({k:sn.pick,t,id:best.p.id});sn.pick++}
+function snakeAdvance(){const sn=S.sn;const taken=snakeTaken();while(sn.pick<360&&snakeTeamAt(sn.pick)!==0)aiPickOne(taken)}
+let snTimer=null;
+function slotNo(t){return S.sn.ord.indexOf(t)+1}
+function myPicks(){const out=[];for(let k=0;k<360;k++)if(snakeTeamAt(k)===0)out.push(k+1);return out}
+function snakeWatch(){
+  const sn=S.sn;clearTimeout(snTimer);
+  const nextMine=myPicks().find(k=>k>sn.pick);const away=nextMine-1-sn.pick;
+  const recent=sn.log.slice(-8).reverse();
+  const tick=recent.length?recent.map((x,i)=>{const p=byId[x.id];return `<div class="tk ${i===0?'new':''} ${x.t===0?'mine':''}"><span class="tkn">#${x.k+1}</span><span class="tkt">${x.t===0?'You':'Team '+slotNo(x.t)}</span><b>${esc(p.n)}</b><span class="tky">'${String(p.y).slice(2)} · ${esc(natPos(p).join('/'))}</span></div>`}).join(''):'<div class="empty" style="padding:16px 0">The draft is about to start.</div>';
+  const info={who:`Team ${slotNo(snakeTeamAt(sn.pick))} picks`,pick:`Pick ${sn.pick+1} of 360`,away:`You're up at pick #${nextMine}, ${away} pick${away===1?'':'s'} away`,round:`Round ${Math.floor(sn.pick/30)+1} of 12 · you pick #${slotNo(0)} in round 1`};
+  if($('#watch')){
+    $('#wWho').textContent=info.who;$('#wPick').textContent=info.pick;$('#wAway').textContent=info.away;$('#wRound').textContent=info.round;$('#wTick').innerHTML=tick;$('#pause').textContent=sn.paused?'Resume':'Pause';
+  }else{
+    app.innerHTML=`<div class="screen wrap grid2" id="watch">
+     <section class="stick"><h2 class="h2 disp">Your lineup</h2><p class="sub" id="wRound">${info.round}</p><div class="slots">${slotsHtml()}</div></section>
+     <section class="spinsec"><div class="spinbox"><div class="reel disp"><span id="wWho">${info.who}</span></div><div class="dec disp" id="wPick">${info.pick}</div>
+      <p class="sub" style="margin:8px 0 0" id="wAway">${info.away}</p>
+      <div class="spinrow"><button class="btn" id="skipTo">Skip to my pick</button><button class="btn sec" id="pause">${sn.paused?'Resume':'Pause'}</button></div></div>
+      <div class="grp" style="margin-top:18px">Latest picks</div>
+      <div class="ticker" id="wTick">${tick}</div>
+     </section></div>`;
+    $('#skipTo').onclick=()=>{clearTimeout(snTimer);snakeAdvance();save();snake();scrollTo({top:0,behavior:'smooth'})};
+    $('#pause').onclick=()=>{sn.paused=!sn.paused;snakeWatch()};
+  }
+  if(!sn.paused)snTimer=setTimeout(()=>{if(S.phase!=='snake'||S.sn!==sn)return;aiPickOne(snakeTaken());save();snake()},sn.pick<1?900:600);
+}
+function snakeIntro(){
+  const sn=S.sn,me=slotNo(0),picks=myPicks();
+  app.innerHTML=`<div class="screen wrap" style="padding-block:28px;max-width:720px">
+   <div class="intro"><div class="sub" style="margin:0">Snake draft · 30 teams · 12 rounds</div><div class="disp introN">Pick #${me}</div><p class="sub">You pick ${me===1?'first':me===30?'last':`${me}${['th','st','nd','rd'][me%10>3||[11,12,13].includes(me%100)?0:me%10]}`} in round 1. The order flips every round, so your picks are:</p>
+   <div class="mypicks">${picks.map((k,i)=>`<span><small>R${i+1}</small>#${k}</span>`).join('')}</div></div>
+   <div class="ctl" style="margin-top:22px"><button class="btn" id="startDraft">Start the draft</button><button class="btn sec" id="skipFirst">${me===1?'Make my first pick':'Skip to my first pick'}</button></div></div>`;
+  $('#startDraft').onclick=()=>{sn.started=true;save();snake()};
+  $('#skipFirst').onclick=()=>{sn.started=true;snakeAdvance();save();snake()};
 }
 let snFilter='All',snQuery='';
 function snake(lastSlot){
-  const sn=S.sn;const done=sn.pick>=360;
+  const sn=S.sn;const done=sn.pick>=360;clearTimeout(snTimer);
+  if(!sn.started&&sn.pick===0)return snakeIntro();
+  if(!done&&snakeTeamAt(sn.pick)!==0)return snakeWatch();
   const mine=[];for(let k=sn.pick;k<360&&mine.length<1;k++)if(snakeTeamAt(k)===0)mine.push(k);
   const myLast=sn.log.filter(x=>x.t!==0&&x.k>(sn.lastMine??-1));
   app.innerHTML=`<div class="screen wrap grid2">
@@ -702,7 +749,7 @@ function snake(lastSlot){
     $('#list').querySelectorAll('.pl').forEach(b=>b.onclick=()=>{const p=byId[b.dataset.id];const os=openSlots(p);
       const ch=b.nextElementSibling,open=!ch.hidden;$('#list').querySelectorAll('.chooser').forEach(c=>c.hidden=true);$('#list').querySelectorAll('.pl').forEach(x=>x.classList.remove('sel'));if(open)return;b.classList.add('sel');
       ch.innerHTML=`<span class="chl">Draft him at</span>${os.map(o=>`<button class="chip ${o.t}" data-i="${o.i}">${o.pos==='FLEX'?'Extra spot':o.pos+(o.bench?' bench':'')}${o.t==='oop'?'<small>out of position</small>':''}</button>`).join('')}`;
-      ch.hidden=false;ch.querySelectorAll('.chip').forEach(c=>c.onclick=()=>{S.roster[+c.dataset.i]=p.id;sn.log.push({k:sn.pick,t:0,id:p.id});sn.lastMine=sn.pick;sn.pick++;snakeAdvance();save();snake(+c.dataset.i);scrollTo({top:0,behavior:'smooth'})})})};
+      ch.hidden=false;ch.querySelectorAll('.chip').forEach(c=>c.onclick=()=>{S.roster[+c.dataset.i]=p.id;sn.log.push({k:sn.pick,t:0,id:p.id});sn.lastMine=sn.pick;sn.pick++;save();snake(+c.dataset.i);scrollTo({top:0,behavior:'smooth'})})})};
   draw();
   $('#q').oninput=e=>{snQuery=e.target.value;draw()};
   app.querySelectorAll('.seg.pf button').forEach(b=>b.onclick=()=>{snFilter=b.dataset.f;app.querySelectorAll('.seg.pf button').forEach(x=>x.classList.toggle('on',x===b));draw()});
@@ -876,7 +923,7 @@ function review(){
    <div class="ctl" style="margin-top:24px"><button class="btn" id="go">Next: coach and style</button><button class="btn sec" id="back">Redraft</button></div></div>`;
   $('#go').onclick=()=>{S.phase='staff';save();render();scrollTo(0,0)};
   $('#back').onclick=()=>{const wasSnake=!!S.sn;S={phase:'draft',mode:S.mode,cfg:S.cfg,roster:MODES[S.mode].slots.map(()=>null),spin:null,rerolls:2};
-    if(wasSnake){S.phase='snake';S.sn={ord:shuffle([...Array(30).keys()]),pick:0,r:[...Array(30)].map(()=>Array(12).fill(null)),log:[]};snakeAdvance()}save();render()};
+    if(wasSnake){S.phase='snake';S.sn={ord:shuffle([...Array(30).keys()]),pick:0,r:[...Array(30)].map(()=>Array(12).fill(null)),log:[]}}save();render()};
 }
 
 
