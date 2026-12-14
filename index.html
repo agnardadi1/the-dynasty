@@ -414,7 +414,7 @@ tr.me td{background:color-mix(in srgb,var(--ball) 16%,transparent)}
 @media(max-width:520px){.bal-g{grid-template-columns:repeat(3,minmax(0,1fr))}}
 .hint{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px;font-size:12px;font-weight:600;color:var(--mute)}
 .hint .hg{color:var(--win)}.hint .hc{color:var(--loss)}
-body.hard .ovr,body.hard .ovc{display:none}
+body.hard .ovr,body.hard .ovc,body.hard .stl{display:none}
 </style>
 
 <header class="bar"><div class="wrap"><button class="logo disp" id="homeBtn">The <b>Dynasty</b></button><button class="ghost" id="resetBtn" hidden>New game</button></div></header>
@@ -428,7 +428,7 @@ const $=s=>document.querySelector(s);
 const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const app=$('#app');
 const SAVE='dynasty-v1';
-const VERSION='0.27';
+const VERSION='0.28';
 const POS=['PG','SG','SF','PF','C'];
 const NB={PG:['SG'],SG:['PG','SF'],SF:['SG','PF'],PF:['SF','C'],C:['PF']};
 const natPos=p=>p.np||p.pos;
@@ -539,7 +539,7 @@ function home(){
   const cfg={po:true,len:7,dt:'spin',diff:'medium'};
   try{Object.assign(cfg,JSON.parse(localStorage.getItem('dynasty-cfg')||'{}'))}catch(e){}
   const paint=()=>{app.querySelectorAll('.sw').forEach(x=>{x.classList.toggle('on',cfg.po);x.setAttribute('aria-checked',cfg.po)});app.querySelectorAll('.seg.len').forEach(x=>x.classList.toggle('off',!cfg.po));app.querySelectorAll('.seg.len button').forEach(x=>x.classList.toggle('on',+x.dataset.len===cfg.len));app.querySelectorAll('.seg.dt button').forEach(x=>x.classList.toggle('on',x.dataset.dt===cfg.dt));app.querySelectorAll('.seg.df button').forEach(x=>x.classList.toggle('on',x.dataset.df===cfg.diff));
-    app.querySelectorAll('.dfhint').forEach(x=>x.textContent={easy:'Balance meters plus a tip on every player',medium:'Balance meters, no tips',hard:'No balance help and no overall ratings. Just the box score'}[cfg.diff]);
+    app.querySelectorAll('.dfhint').forEach(x=>x.textContent={easy:'Balance meters plus a tip on every player',medium:'Balance meters, no tips',hard:'No ratings, no stats, no balance help. Draft on what you know'}[cfg.diff]);
     app.querySelectorAll('.dthint').forEach(x=>x.textContent=cfg.dt==='snake'?'Pick in turn with 29 teams, 12 rounds':'Spin for your 12, then the league drafts the rest');
     app.querySelectorAll('.pohint').forEach(x=>x.textContent=cfg.po?`Top 16 teams, best of ${cfg.len}`:'Regular season only')};
   paint();
@@ -556,7 +556,7 @@ function home(){
 }
 
 function slotRow(lab,p,pop,oop){return `<div class="slot ${p?'f':''} ${pop?'pop':''}"><div class="ps">${lab}</div>${p?`<div><div class="nm">${esc(p.n)}</div><div class="yr">${esc(shortTeam(p.y,p.t))} · ${esc(natPos(p).join('/'))} · age ${p.age}${oop?' · <span class="oop">out of position</span>':''}</div></div><div class="ovr">${p.ovr}</div>`:'<div class="yr">Open</div><div></div>'}</div>`}
-function playerRow(p,i,dis,hint){return `<button class="pl" data-id="${esc(p.id)}" ${dis?'disabled':''} style="animation-delay:${i*30}ms"><div><div class="nm">${esc(p.n)} <span class="meta">${p.y-1}–${String(p.y).slice(2)} · ${esc(natPos(p).join('/'))} · age ${p.age}</span></div><div class="meta">${p.s[0]} pts · ${p.s[1]} reb · ${p.s[2]} ast · ${p.s[3]} stl · ${p.s[4]} blk</div>${p.tags.length?`<div class="tags">${p.tags.map(t=>`<span class="tag">${esc(t)}</span>`).join('')}</div>`:''}${hint||''}</div><div class="ovr">${p.ovr}</div></button>`}
+function playerRow(p,i,dis,hint){return `<button class="pl" data-id="${esc(p.id)}" ${dis?'disabled':''} style="animation-delay:${i*30}ms"><div><div class="nm">${esc(p.n)} <span class="meta">${p.y-1}–${String(p.y).slice(2)} · ${esc(natPos(p).join('/'))} · age ${p.age}</span></div><div class="meta stl">${p.s[0]} pts · ${p.s[1]} reb · ${p.s[2]} ast · ${p.s[3]} stl · ${p.s[4]} blk</div>${p.tags.length?`<div class="tags">${p.tags.map(t=>`<span class="tag">${esc(t)}</span>`).join('')}</div>`:''}${hint||''}</div><div class="ovr">${p.ovr}</div></button>`}
 function slotsHtml(anim){
   const m=MODES[S.mode];let h='';
   m.slots.forEach((pos,i)=>{
@@ -589,7 +589,7 @@ function draft(lastSlot){
 function sixth(lastSlot){
   if(!S.sixOpts||!S.sixOpts.length){const have=picked();const opts=[];const names=new Set();let guard=0;
     while(opts.length<6&&guard++<500){const p=SIX[Math.floor(rnd()*SIX.length)];if(have.has(p.n)||names.has(p.n))continue;names.add(p.n);opts.push(p.id)}
-    S.sixOpts=opts.sort((a,b)=>byId[b].ovr-byId[a].ovr);save()}
+    S.sixOpts=diff()==='hard'?opts:opts.sort((a,b)=>byId[b].ovr-byId[a].ovr);save()}
   app.innerHTML=`<div class="screen wrap grid2">
    <section class="stick"><h2 class="h2 disp">Your lineup</h2><p class="sub">Starters set. One pick left.</p><div class="slots">${slotsHtml(lastSlot)}</div></section>
    <section class="spinsec"><div class="spinbox"><div class="reel disp"><span>Sixth man</span></div><div class="dec disp">Pick one of six</div>
@@ -600,7 +600,8 @@ function sixth(lastSlot){
 }
 function listPool(){
   const have=picked();
-  const ps=pools[S.spin].filter(p=>!have.has(p.n)&&openSlots(p).length).slice(0,14);
+  let ps=pools[S.spin].filter(p=>!have.has(p.n)&&openSlots(p).length).slice(0,14);
+  if(diff()==='hard')ps=ps.slice().sort((a,b)=>hashS(a.n+S.spin)-hashS(b.n+S.spin));
   $('#list').innerHTML=ps.length?ps.map((p,i)=>`<div class="plw">${playerRow(p,i,false,hintFor(p,openSlots(p)[0].i))}<div class="chooser" hidden></div></div>`).join(''):`<div class="empty">Nobody here fits your open spots.<div style="margin-top:12px"><button class="btn" id="free">Free re-spin</button></div></div>`;
   const fr=$('#free');if(fr)fr.onclick=()=>spin(false);
   const place=(p,i)=>{S.roster[i]=p.id;S.spin=null;save();draft(i);scrollTo({top:0,behavior:'smooth'})};
@@ -668,7 +669,7 @@ function snake(lastSlot){
   const tr=$('#toReview');if(tr)tr.onclick=()=>{S.phase='review';save();render();scrollTo(0,0)};
   if(done)return;
   const draw=()=>{const taken=snakeTaken();const q=snQuery.trim().toLowerCase();
-    const src=diff()==='hard'?BEST.slice().sort((a,b)=>b.s[0]-a.s[0]):BEST;
+    const src=diff()==='hard'?(window.__hardPool&&window.__hardPool.k===sn.ord.join()?window.__hardPool.v:(window.__hardPool={k:sn.ord.join(),v:BEST.slice().sort((a,b)=>hashS(a.n+sn.ord.join())-hashS(b.n+sn.ord.join()))}).v):BEST;
     const ps=src.filter(p=>!taken.has(p.n)&&openSlots(p).length&&(snFilter==='All'||natPos(p).includes(snFilter))&&(!q||p.n.toLowerCase().includes(q))).slice(0,30);
     $('#list').innerHTML=ps.length?ps.map((p,i)=>`<div class="plw">${playerRow(p,Math.min(i,8),false,hintFor(p,openSlots(p)[0].i))}<div class="chooser" hidden></div></div>`).join(''):'<div class="empty">No available players match.</div>';
     $('#list').querySelectorAll('.pl').forEach(b=>b.onclick=()=>{const p=byId[b.dataset.id];const os=openSlots(p);
@@ -719,6 +720,7 @@ function jobsOf(P){
   return {play:has(p=>p.tags.includes('Playmaker')||p.ap>=25),spacing:Math.min(1,P.reduce((a,x)=>a+(tag('Shooter','Stretch big')(x.p)?x.m/48:0),0)/1.5),rim:has(tag('Rim protector','Interior D')),per:has(tag('Perimeter D','Two-way')),reb:has(tag('Rebounder'))};
 }
 const JOBS=[['play','Playmaking'],['spacing','Shooting'],['rim','Rim protection'],['per','Perimeter D'],['reb','Rebounding']];
+function hashS(t){let h=2166136261;for(let i=0;i<t.length;i++){h^=t.charCodeAt(i);h=Math.imul(h,16777619)}return h>>>0}
 function diff(){return (S&&S.cfg&&S.cfg.diff)||'medium'}
 function draftP(roster,six){const out=[];roster.forEach((id,i)=>{if(!id)return;const m=S.mode==='five'?36:(i<5?34:[22,18,14,10,8,2,2][i-5]);out.push({p:byId[id],m})});if(six)out.push({p:byId[six],m:24});return out}
 function ballOf(P,cap){return P.reduce((a,x)=>a+x.p.u*x.m/48,0)/(cap||100)}
