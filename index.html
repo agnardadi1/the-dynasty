@@ -454,6 +454,8 @@ body.hard .ovr,body.hard .ovc,body.hard .stl{display:none}
 .tk.mine{background:color-mix(in srgb,var(--ball) 18%,var(--surf))}
 @keyframes tkin{from{opacity:0;transform:translateX(-14px)}to{opacity:1;transform:none}}
 @media(max-width:420px){.mypicks{grid-template-columns:repeat(4,minmax(0,1fr))}.tk{grid-template-columns:40px 64px minmax(0,1fr)}.tky{display:none}}
+.autorow{display:flex;justify-content:center;gap:18px;margin-top:10px;flex-wrap:wrap}
+.autorow .ghost{color:var(--ball);font-weight:600;font-size:14px;min-height:40px}
 </style>
 
 <header class="bar"><div class="wrap"><button class="logo disp" id="homeBtn">The <b>Dynasty</b></button><button class="ghost" id="resetBtn" hidden>New game</button></div></header>
@@ -467,7 +469,7 @@ const $=s=>document.querySelector(s);
 const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const app=$('#app');
 const SAVE='dynasty-v1';
-const VERSION='0.31';
+const VERSION='0.32';
 const POS=['PG','SG','SF','PF','C'];
 const NB={PG:['SG'],SG:['PG','SF'],SF:['SG','PF'],PF:['SF','C'],C:['PF']};
 const natPos=p=>p.np||p.pos;
@@ -619,12 +621,36 @@ function draft(lastSlot){
   app.innerHTML=`<div class="screen wrap grid2">
    <section class="stick"><h2 class="h2 disp">Your lineup</h2><p class="sub">${done?'Roster complete.':`${left} spot${left>1?'s':''} left to fill`}</p><div class="slots">${slotsHtml(lastSlot)}</div></section>
    <section class="spinsec">${tip('draft','Hit Spin, then tap a player to see where he can play. Tap a spot to draft him.')}<div class="spinbox"><div class="reel disp" id="reel"><span>${S.spin?esc(poolName(S.spin).team):done?'Lineup set':'Spin to start'}</span></div><div class="dec disp" id="dec">${S.spin?esc(poolName(S.spin).dec):done?'':`${left} spot${left>1?'s':''} to fill`}</div>
-    <div class="spinrow">${done?'<button class="btn" id="toReview">See your team</button>':S.spin?`<button class="btn sec" id="reroll" ${S.rerolls?'':'disabled'}>Re-spin (${S.rerolls} left)</button>`:'<button class="btn" id="spin">Spin</button>'}</div></div>
+    <div class="spinrow">${done?'<button class="btn" id="toReview">See your team</button>':S.spin?`<button class="btn sec" id="reroll" ${S.rerolls?'':'disabled'}>Re-spin (${S.rerolls} left)</button>`:'<button class="btn" id="spin">Spin</button>'}</div>${done?'':'<div class="autorow"><button class="ghost" id="autoOne">Auto pick</button><button class="ghost" id="autoAll">Auto-draft the rest</button></div>'}</div>
     ${draftBalance()}<div class="list" id="list"></div></section></div>`;
   const sp=$('#spin');if(sp)sp.onclick=()=>spin(false);
+  const a1=$('#autoOne');if(a1)a1.onclick=()=>{autoSpinPick();save();draft();scrollTo({top:0,behavior:'smooth'})};
+  const aa=$('#autoAll');if(aa)aa.onclick=()=>{autoSpinAll();save();draft();scrollTo({top:0,behavior:'smooth'})};
   const rr=$('#reroll');if(rr)rr.onclick=()=>spin(true);
   const tr=$('#toReview');if(tr)tr.onclick=()=>{S.phase='review';save();render();scrollTo(0,0)};
   if(S.spin&&!done)listPool();
+}
+/* auto draft: best talent that also fills what the team is missing */
+function autoChoose(cands,six){
+  const P0=draftP(S.roster,S.sixth),j0=jobsOf(P0),b0=ballOf(P0);let best=null;
+  for(const p of cands){const opts=six?[{i:'six',t:'nat'}]:openSlots(p);
+    for(const o of opts){const r=S.roster.slice();let sx=S.sixth;if(o.i==='six')sx=p.id;else r[o.i]=p.id;
+      const P1=draftP(r,sx),j1=jobsOf(P1),b1=ballOf(P1);
+      const gain=JOBS.reduce((a,[k])=>a+(j1[k]-j0[k]),0);const crowd=Math.max(0,b1-1.15)-Math.max(0,b0-1.15);
+      const sc=p.ovr+gain*6-crowd*25-(o.t==='oop'?5:0)+(typeof o.i==='number'&&o.i<5?1:0)+rnd()*1.5;
+      if(!best||sc>best.s)best={p,i:o.i,s:sc}}}
+  return best;
+}
+function autoSpinPick(){
+  const have=picked();let tries=0;
+  while(tries++<80){const key=S.spin||poolKeys[Math.floor(rnd()*poolKeys.length)];
+    const c=autoChoose(pools[key].filter(p=>!have.has(p.n)&&openSlots(p).length).slice(0,14));S.spin=null;
+    if(c){S.roster[c.i]=c.p.id;return true}}
+  return false;
+}
+function autoSpinAll(){
+  let g=0;while(S.roster.some(x=>!x)&&g++<40)autoSpinPick();
+  if(S.mode==='five'&&!S.sixth){const have=picked();const opts=[];const names=new Set();let k=0;while(opts.length<6&&k++<500){const p=SIX[Math.floor(rnd()*SIX.length)];if(have.has(p.n)||names.has(p.n))continue;names.add(p.n);opts.push(p)}S.sixth=autoChoose(opts,'six').p.id;S.sixOpts=[]}
 }
 function sixth(lastSlot){
   if(!S.sixOpts||!S.sixOpts.length){const have=picked();const opts=[];const names=new Set();let guard=0;
@@ -633,8 +659,9 @@ function sixth(lastSlot){
   app.innerHTML=`<div class="screen wrap grid2">
    <section class="stick"><h2 class="h2 disp">Your lineup</h2><p class="sub">Starters set. One pick left.</p><div class="slots">${slotsHtml(lastSlot)}</div></section>
    <section class="spinsec"><div class="spinbox"><div class="reel disp"><span>Sixth man</span></div><div class="dec disp">Pick one of six</div>
-    <p class="sub" style="margin:10px 0 0">Real bench guys from their bench seasons. The rest of the bench stays random.</p></div>${draftBalance()}
+    <p class="sub" style="margin:10px 0 0">Real bench guys from their bench seasons. The rest of the bench stays random.</p><div class="autorow"><button class="ghost" id="autoSix">Auto pick</button></div></div>${draftBalance()}
     <div class="list" id="list">${S.sixOpts.map((id,i)=>`<div class="plw">${playerRow(byId[id],i,false,hintFor(byId[id],'six'))}<div class="chooser" hidden><button class="chip nat">Draft as sixth man</button></div></div>`).join('')}</div></section></div>`;
+  $('#autoSix').onclick=()=>{S.sixth=autoChoose(S.sixOpts.map(id=>byId[id]),'six').p.id;S.sixOpts=[];save();draft('six');scrollTo({top:0,behavior:'smooth'})};
   $('#list').querySelectorAll('.pl').forEach(b=>b.onclick=()=>{const ch=b.nextElementSibling,open=!ch.hidden;$('#list').querySelectorAll('.chooser').forEach(c=>c.hidden=true);$('#list').querySelectorAll('.pl').forEach(x=>x.classList.remove('sel'));if(open)return;ch.hidden=false;b.classList.add('sel');
     ch.querySelector('.chip').onclick=()=>{S.sixth=b.dataset.id;S.sixOpts=[];save();draft('six');scrollTo({top:0,behavior:'smooth'})}});
 }
@@ -735,7 +762,7 @@ function snake(lastSlot){
   app.innerHTML=`<div class="screen wrap grid2">
    <section class="stick"><h2 class="h2 disp">Your lineup</h2><p class="sub">${done?'Draft complete.':`Round ${Math.floor(sn.pick/30)+1} of 12`}</p><div class="slots">${slotsHtml(lastSlot)}</div></section>
    <section class="spinsec">${tip('snake','Search for anyone, or filter by position. The other 29 teams pick right after you.')}<div class="spinbox"><div class="reel disp"><span>${done?'Draft over':'On the clock'}</span></div><div class="dec disp">${done?'':`Pick ${sn.pick+1} of 360`}</div>
-    ${done?'<div class="spinrow"><button class="btn" id="toReview">See your team</button></div>':''}</div>
+    ${done?'<div class="spinrow"><button class="btn" id="toReview">See your team</button></div>':'<div class="autorow"><button class="ghost" id="autoOne">Auto pick</button><button class="ghost" id="autoAll">Auto-draft the rest</button></div>'}</div>
     ${!done&&myLast.length?`<details class="rounds" ${myLast.length<=6?'open':''}><summary>Since your last pick: ${myLast.length} players gone</summary><div class="gone">${myLast.slice(-12).reverse().map(x=>{const p=byId[x.id];return `<div><span class="meta">#${x.k+1}</span> ${esc(p.n)} <span class="meta">'${String(p.y).slice(2)}</span><b>${p.ovr}</b></div>`}).join('')}</div></details>`:''}
     ${draftBalance()}
     ${done?'':`<div class="filt"><input id="q" type="search" placeholder="Search players" value="${esc(snQuery)}" autocomplete="off"><div class="seg pf">${['All',...POS].map(x=>`<button data-f="${x}" class="${snFilter===x?'on':''}">${x}</button>`).join('')}</div></div><div class="list" id="list"></div>`}
@@ -751,6 +778,8 @@ function snake(lastSlot){
       ch.innerHTML=`<span class="chl">Draft him at</span>${os.map(o=>`<button class="chip ${o.t}" data-i="${o.i}">${o.pos==='FLEX'?'Extra spot':o.pos+(o.bench?' bench':'')}${o.t==='oop'?'<small>out of position</small>':''}</button>`).join('')}`;
       ch.hidden=false;ch.querySelectorAll('.chip').forEach(c=>c.onclick=()=>{S.roster[+c.dataset.i]=p.id;sn.log.push({k:sn.pick,t:0,id:p.id});sn.lastMine=sn.pick;sn.pick++;save();snake(+c.dataset.i);scrollTo({top:0,behavior:'smooth'})})})};
   draw();
+  $('#autoOne').onclick=()=>{const c=autoChoose(BEST.filter(p=>!snakeTaken().has(p.n)).slice(0,40));S.roster[c.i]=c.p.id;sn.log.push({k:sn.pick,t:0,id:c.p.id});sn.lastMine=sn.pick;sn.pick++;save();snake(c.i);scrollTo({top:0,behavior:'smooth'})};
+  $('#autoAll').onclick=()=>{const taken=snakeTaken();while(sn.pick<360){if(snakeTeamAt(sn.pick)===0){const c=autoChoose(BEST.filter(p=>!taken.has(p.n)).slice(0,40));S.roster[c.i]=c.p.id;taken.add(c.p.n);sn.log.push({k:sn.pick,t:0,id:c.p.id});sn.lastMine=sn.pick;sn.pick++}else aiPickOne(taken)}save();snake();scrollTo({top:0,behavior:'smooth'})};
   $('#q').oninput=e=>{snQuery=e.target.value;draw()};
   app.querySelectorAll('.seg.pf button').forEach(b=>b.onclick=()=>{snFilter=b.dataset.f;app.querySelectorAll('.seg.pf button').forEach(x=>x.classList.toggle('on',x===b));draw()});
 }
