@@ -2,11 +2,19 @@
 <html lang="en">
 <meta charset="utf-8">
 <title>The Dynasty</title>
+<meta name="description" content="Draft real NBA players from 1980 to today, coach your team and chase a title.">
+<meta name="theme-color" content="#0B1F24">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="The Dynasty">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%230B1F24'/%3E%3Cpath d='M10 14h48l-6 36H4z' fill='%235E3A9E'/%3E%3Cpath d='M6 46h48l-1 4H5z' fill='%23F2C230'/%3E%3Ctext x='31' y='40' font-family='Arial Black,Arial' font-weight='900' font-style='italic' font-size='26' text-anchor='middle' fill='%23fff'%3ED%3C/text%3E%3C/svg%3E">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="manifest" href="manifest.webmanifest">
 <meta name="claude:search" content="The Dynasty is a basketball team-building game. You spin a random franchise and decade, draft real players from 1980 to today into a starting five or a twelve-man roster, then simulate an 82-game season day by day or week by week with standings and box scores. It plays like an 82-0 style draft game crossed with a light GM mode.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira+Condensed:ital,wght@0,600;0,800;1,700;1,800;1,900&family=Archivo:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@600;700;800;900&family=Archivo:wght@400;500;600;700&display=swap">
 <style>
 /* VOICE game, but calm and clean: one thing per screen, no clutter
    IDEA an arena broadcast: court-orange field, condensed scoreboard lettering, lineup card
@@ -324,7 +332,9 @@ body{font-family:Archivo,system-ui,sans-serif;background-color:var(--bg);backgro
 .prog i{background:linear-gradient(90deg,var(--ball),var(--yel))}
 .next{border-radius:0;border:0;background:var(--surf);border-left:4px solid var(--yel)}
 .tabbar{background:color-mix(in srgb,var(--bg) 94%,transparent);border-top:2px solid var(--pur)}
-.tabbar button{border-radius:0;text-transform:uppercase;font-size:12px;letter-spacing:.04em}
+.tabbar button{border-radius:0;text-transform:uppercase;font-size:12px;letter-spacing:.04em;padding:0 2px}
+@media(max-width:480px){.tabbar button{font-size:11px;letter-spacing:0}}
+.seasonwrap{max-width:940px}
 .tabbar button.on{color:var(--yel)}
 .tabbar button.on::after{background:var(--yel);left:20%;right:20%;height:4px;transform:skewX(-20deg)}
 .card,.my,.proj{border-radius:0;border:0;background:var(--surf)}
@@ -633,10 +643,13 @@ body.hard .ovr,body.hard .ovc,body.hard .stl{display:none}
 .srx-team div{background:var(--surf);padding:10px 12px;display:grid}
 .srx-team span{font-size:12px;color:var(--mute)}.srx-team b{font-size:30px}
 .srx-go{justify-self:start}
+.ld-t{font-size:clamp(48px,12vw,80px);color:var(--ink);text-transform:uppercase;text-shadow:4px 4px 0 var(--pur)}
+.ld-bar{width:min(320px,70vw);height:6px;background:var(--surf);margin:18px auto 10px;overflow:hidden;transform:skewX(-20deg)}
+.ld-bar i{display:block;height:100%;width:4%;background:linear-gradient(90deg,var(--ball),var(--yel));transition:width .2s}
 </style>
 
 <header class="bar"><div class="wrap"><button class="logo disp" id="homeBtn">The <b>Dynasty</b></button><button class="ghost" id="resetBtn" hidden>New game</button></div></header>
-<main id="app"><div class="loading"><div><div class="disp" style="font-size:40px;color:var(--ink)">The Dynasty</div><p id="loadMsg">Loading every player since 1980…</p></div></div></main>
+<main id="app"><div class="loading"><div><div class="disp ld-t">The Dynasty</div><div class="ld-bar"><i id="loadBar"></i></div><p id="loadMsg">Loading every player since 1980…</p></div></div></main>
 <div class="scrim" id="scrim"></div>
 <div class="sheet" id="sheet"><div class="grab"></div><div id="sheetBody"></div></div>
 
@@ -646,7 +659,7 @@ const $=s=>document.querySelector(s);
 const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const app=$('#app');
 const SAVE='dynasty-v1';
-const VERSION='0.40';
+const VERSION='0.41';
 const POS=['PG','SG','SF','PF','C'];
 const NB={PG:['SG'],SG:['PG','SF'],SF:['SG','PF'],PF:['SF','C'],C:['PF']};
 const natPos=p=>p.np||p.pos;
@@ -671,7 +684,7 @@ async function getData(){
   const rd=r.body?.getReader?.();
   if(!rd)return r.json();
   const chunks=[];let n=0;
-  for(;;){const {done,value}=await rd.read();if(done)break;chunks.push(value);n+=value.length;$('#loadMsg').textContent=`Loading every player since 1980… ${(n/1048576).toFixed(1)} MB`}
+  for(;;){const {done,value}=await rd.read();if(done)break;chunks.push(value);n+=value.length;$('#loadMsg').textContent=`Loading every player since 1980… ${(n/1048576).toFixed(1)} MB`;$('#loadBar').style.width=Math.min(100,n/2970282*100)+'%'}
   const all=new Uint8Array(n);let o=0;for(const c of chunks){all.set(c,o);o+=c.length}
   return JSON.parse(new TextDecoder().decode(all));
 }
@@ -1213,7 +1226,7 @@ function season(){
   const next=!over&&se.days[se.day].find(g=>g[0]===0||g[1]===0);
   const nextOpp=next&&(next[0]===0?next[1]:next[0]);
   const lead=rows[0];const gb=((lead.w-me.w)+(me.l-lead.l))/2;
-  const tabs=[['team','Team'],['league','League'],['stats','Stats'],['hl','Highlights']];if(po)tabs.push(['po','Playoffs']);if(over)tabs.push(['aw','Awards']);
+  const tabs=[['team','Team'],['league','League'],['stats','Stats'],['hl',over?'Recap':'Highlights']];if(po)tabs.push(['po','Playoffs']);if(over)tabs.push(['aw','Awards']);
   if(!tabs.some(t=>t[0]===stab))stab='team';
   let body='';
   if(stab==='team')body=`${next?`<div class="next"><div><div class="lbl">Game ${se.day+1} · ${next[0]===0?'Home':'Away'}</div><div style="font-weight:600">${next[0]===0?'vs':'at'} ${esc(se.teams[nextOpp].name)} <span style="color:var(--mute);font-weight:400">(${se.rec[nextOpp].w}–${se.rec[nextOpp].l})</span></div></div></div>`:''}<div class="pohead" style="margin-bottom:6px"><span class="grp" style="margin:0">Your players</span><button class="btn sec" id="mins" style="min-height:40px;padding:0 16px">Set minutes</button></div>${injLine(se)}${diff()==='hard'?'':balanceHtml(STR[0].jobs,STR[0].usage/STR[0].ballCap,'Team balance on the floor')}${yourStatsHtml(se)}`;
