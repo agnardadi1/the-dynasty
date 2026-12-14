@@ -528,6 +528,8 @@ body.hard .ovr,body.hard .ovc,body.hard .stl{display:none}
 .aw2-team .fc .fc-st{display:none}
 @media(max-height:700px){.aw2-win .fc{width:min(250px,60vw)}}
 @media(prefers-reduced-motion:reduce){.aw2 *{animation:none!important;transition:none!important}.fc{opacity:1;transform:none}}
+.aw2-team .fc-name,.aw2-fin .fc-name{font-size:clamp(12px,3.3vw,18px);overflow-wrap:anywhere}
+.aw2-team .fc-b{padding:8px;gap:4px}.aw2-team .fc-bh{font-size:15px}.aw2-team .fc-bt{font-size:11px;gap:1px}.aw2-team .fc-bt div{padding:2px 0}.aw2-team .fc-logo{font-size:10px;margin-top:2px}
 </style>
 
 <header class="bar"><div class="wrap"><button class="logo disp" id="homeBtn">The <b>Dynasty</b></button><button class="ghost" id="resetBtn" hidden>New game</button></div></header>
@@ -541,7 +543,7 @@ const $=s=>document.querySelector(s);
 const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const app=$('#app');
 const SAVE='dynasty-v1';
-const VERSION='0.33';
+const VERSION='0.34';
 const POS=['PG','SG','SF','PF','C'];
 const NB={PG:['SG'],SG:['PG','SF'],SF:['SG','PF'],PF:['SF','C'],C:['PF']};
 const natPos=p=>p.np||p.pos;
@@ -973,7 +975,7 @@ function simDays(k){
     se.days[se.day].forEach(([h,a])=>{let hs=scoreTeam(h,a,true),as=scoreTeam(a,h,false);let ot=0;while(hs===as){ot++;hs+=Math.round(10+gauss()*3);as+=Math.round(10+gauss()*3)}
       const w=hs>as?h:a,l=hs>as?a:h;se.rec[w].w++;se.rec[l].l++;se.rec[h].pf+=hs;se.rec[h].pa+=as;se.rec[a].pf+=as;se.rec[a].pa+=hs;
       const rh=effRot(h),ra=effRot(a);const bh=boxFor(rh,hs),ba=boxFor(ra,as);rollInj(h,rh);rollInj(a,ra);
-      [[h,bh],[a,ba]].forEach(([ti,bx])=>bx.forEach(r=>{if(r.id==='bench'&&ti!==0)return;const t=se.ps[r.id]||(se.ps[r.id]={gp:0,min:0,pts:0,reb:0,ast:0,stl:0,blk:0,tm:ti});t.gp++;['min','pts','reb','ast','stl','blk'].forEach(k=>t[k]+=r[k])}));
+      [[h,bh],[a,ba]].forEach(([ti,bx])=>bx.forEach(r=>{if(r.id==='bench'&&ti!==0)return;const t=se.ps[r.id]||(se.ps[r.id]={gp:0,min:0,pts:0,reb:0,ast:0,stl:0,blk:0,tm:ti});t.gp++;['min','pts','reb','ast','stl','blk'].forEach(k=>{t[k]+=r[k];const hk='hi_'+k;if(k!=='min'&&!(t[hk]>=r[k]))t[hk]=r[k]})}));
       if(h===0||a===0){const me=h===0;const my=me?hs:as,op=me?as:hs;const opp=me?a:h;const g={d:se.day,opp,home:me,my,op,ot};
         g.bx=me?bh:ba;g.bo=me?ba:bh;se.res.push(g)}
     });
@@ -1087,14 +1089,19 @@ function ceremony(){
      ${o.stats?`<div class="fc-st">${o.stats.map(([l,v,d])=>`<div><b data-c="${v}" data-d="${d??1}">${Number(v).toFixed(d??1)}</b><span>${l}</span></div>`).join('')}</div>`:''}
      ${o.mine?'<div class="fc-stamp disp">Yours</div>':''}</div>
     <div class="fc-b"><div class="fc-bh disp">${o.name}</div>${o.back||''}<div class="fc-logo disp">The Dynasty</div></div></div></div>`;
-  const pcard=(x,kicker,k,cls)=>{const p=x.p,t=se.ps[p.id]||{gp:0};return card({k,cls,kicker,ovr:p.ovr,ini:ini(p.n),team:tn(x),name:esc(p.n),sub:`${yy(p)} season · ${esc(natPos(p).join('/'))} · ${tn(x)}`,mine:x.tm===0,
-    stats:[['PTS',x.pts],['REB',x.reb],['AST',x.ast]],back:`<div class="fc-bt">${[['Games',t.gp,0],['Points',x.pts],['Rebounds',x.reb],['Assists',x.ast],['Steals',x.stl],['Blocks',x.blk],['Team record',`${se.rec[x.tm].w}–${se.rec[x.tm].l}`]].map(([l,v,d])=>`<div><span>${l}</span><b>${typeof v==='number'?v.toFixed(d??1):v}</b></div>`).join('')}</div><div class="tags" style="justify-content:center;margin-top:10px">${p.tags.slice(0,4).map(t=>`<span class="tag">${t}</span>`).join('')}</div>`})};
+  const pcard=(x,kicker,k,cls,kind)=>{const p=x.p,t=se.ps[p.id]||{gp:0};const hi=f=>t['hi_'+f]!=null?t['hi_'+f]:'–';const mini=cls==='mini';
+    const front=kind==='def'?[['STL',x.stl],['BLK',x.blk],['REB',x.reb]]:[['PTS',x.pts],['REB',x.reb],['AST',x.ast]];
+    const rows=mini?[['Points',x.pts],['Rebounds',x.reb],['Assists',x.ast],['Steals',x.stl],['Blocks',x.blk]]
+      :kind==='def'?[['Steals',x.stl],['Blocks',x.blk],['Rebounds',x.reb],['Best steal game',hi('stl'),0],['Best block game',hi('blk'),0],['Games',t.gp,0],['Team record',`${se.rec[x.tm].w}–${se.rec[x.tm].l}`]]
+      :[['Games',t.gp,0],['Points',x.pts],['Rebounds',x.reb],['Assists',x.ast],['Steals',x.stl],['Blocks',x.blk],['Best scoring game',hi('pts'),0],['Team record',`${se.rec[x.tm].w}–${se.rec[x.tm].l}`]];
+    return card({k,cls,kicker,ovr:p.ovr,ini:ini(p.n),team:tn(x),name:esc(p.n),sub:`${yy(p)} season · ${esc(natPos(p).join('/'))} · ${tn(x)}`,mine:x.tm===0,stats:front,
+      back:`<div class="fc-bt">${rows.map(([l,v,d])=>`<div><span>${l}</span><b>${typeof v==='number'?v.toFixed(d??1):v}</b></div>`).join('')}</div>${mini?'':`<div class="tags" style="justify-content:center;margin-top:10px">${p.tags.slice(0,4).map(tg=>`<span class="tag">${tg}</span>`).join('')}</div>`}`})};
   const ccard=(c,kicker,k,cls)=>{const t=se.teams[c.i];return card({k,cls,kicker,ini:ini(t.coach),team:esc(t.name),name:esc(t.coach),sub:`${esc(t.name)} · ${se.rec[c.i].w}–${se.rec[c.i].l}`,mine:c.i===0,
     stats:[['Wins',se.rec[c.i].w,0],['Over proj.',Math.max(0,Math.round(c.diff)),0]],back:`<div class="fc-bt"><div><span>System</span><b>${esc((COACHES.find(x=>x.n===t.coach)||{}).sys||'')}</b></div><div><span>Record</span><b>${se.rec[c.i].w}–${se.rec[c.i].l}</b></div><div><span>Beat projection by</span><b>${Math.round(c.diff)} wins</b></div></div>`})};
   const steps=[{intro:true}];
   if(A.coy3.length)steps.push({label:'Coach of the Year',fin:A.coy3.map((c,k)=>ccard(c,'Coach of the Year',k)),win:ccard(A.coy3[0],'Coach of the Year',0,'big')});
   if(A.six3.length)steps.push({label:'Sixth Man of the Year',fin:A.six3.map((x,k)=>pcard(x,'Sixth Man',k)),win:pcard(A.six3[0],'Sixth Man of the Year',0,'big')});
-  steps.push({label:'Defensive Player of the Year',fin:A.dpoy3.map((x,k)=>pcard(x,'Defense',k)),win:pcard(A.dpoy3[0],'Defensive Player',0,'big')});
+  steps.push({label:'Defensive Player of the Year',fin:A.dpoy3.map((x,k)=>pcard(x,'Defense',k,'','def')),win:pcard(A.dpoy3[0],'Defensive Player',0,'big','def')});
   steps.push({label:'All-NBA First Team',team:A.allnba});
   steps.push({label:'Most Valuable Player',fin:A.mvp3.map((x,k)=>pcard(x,'MVP',k)),win:pcard(A.mvp3[0],'Most Valuable Player',0,'big'),mvp:true});
   const el=document.createElement('div');el.className='aw2';
