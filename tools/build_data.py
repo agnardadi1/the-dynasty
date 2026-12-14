@@ -55,14 +55,14 @@ for k,r in tot.items():
     if astp>=25: T['Playmaker']=astp/25
     if usg>=29 and astp<25: T['Volume scorer']=usg/29
     elif usg>=25 or stats['pts']>=17: T['Scorer']=max(usg/25,stats['pts']/17)
-    if (tpa36>=3.5 and tpp>=.355) or (tpa36>=2.5 and tpp>=.385 and tpa>=80): T['Stretch big' if big else 'Shooter']=tpp/.355
+    if (tpa36>=3.5 and tpp>=max(.335,.355-(tpa36-3.5)*.004)) or (tpa36>=2.5 and tpp>=.385 and tpa>=80): T['Stretch big' if big else 'Shooter']=tpp/.355
     if rel_ts>=.045 and usg>=16: T['Efficient']=1+rel_ts*5
     if blkp>=3.5: T['Rim protector']=blkp/3.5
     if dbpm>=1.2 and (not big or (stlp>=2.0 and blkp>=2.5)): T['Perimeter D']=1+dbpm/3
     elif dbpm>=1.2 and big and 'Rim protector' not in T: T['Interior D']=1+dbpm/3
     if trbp>=(15 if big else 11): T['Rebounder']=trbp/(15 if big else 11)
     if obpm>=2.5 and dbpm>=1.5 and usg>=20: T['Two-way']=1.1
-    tags=[k for k,v in sorted(T.items(),key=lambda kv:-kv[1])][:4]
+    tags=[k for k,v in sorted(T.items(),key=lambda kv:-kv[1])]
     ovr=round(max(40,min(99,70+2.4*comp)))
     off=round(max(35,min(99,70+2.6*obpm_a))); de=round(max(35,min(99,70+4.0*dbpm_a)))
     season_i=int(season)
