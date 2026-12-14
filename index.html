@@ -607,6 +607,32 @@ body.hard .ovr,body.hard .ovc,body.hard .stl{display:none}
 .cf-p span{color:var(--mute);text-align:right;font-size:13px}
 .cf-p em{font-style:normal;color:var(--win);font-weight:700}
 .cf-p.up span{color:var(--ink)}
+
+/* highlight your players in the awards show */
+.fc-mine .fc-f{border-color:var(--win);box-shadow:0 0 0 3px rgba(79,208,138,.35),0 0 34px rgba(79,208,138,.45),0 18px 40px rgba(0,0,0,.55)}
+.fc-yours{position:absolute;bottom:0;left:50%;transform:translateX(-50%);background:var(--win);color:var(--bg);font:800 10px Archivo,system-ui,sans-serif;letter-spacing:.1em;text-transform:uppercase;padding:3px 10px;z-index:2;clip-path:polygon(6px 0,100% 0,calc(100% - 6px) 100%,0 100%)}
+/* series result */
+.srx{position:fixed;inset:0;z-index:45;background:rgba(4,12,15,.92);backdrop-filter:blur(6px);display:grid;place-items:center;overflow:auto;opacity:0;transition:opacity .3s;padding:calc(16px + env(safe-area-inset-top,0px)) max(4vw,14px) calc(16px + env(safe-area-inset-bottom,0px))}
+.srx.on{opacity:1}
+.srx-conf{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+.srx-in{position:relative;width:min(620px,100%);background:var(--bg);border-top:6px solid var(--win);padding:20px;display:grid;gap:14px;animation:in .45s}
+.srx.loss .srx-in{border-top-color:var(--loss)}.srx.champ .srx-in{border-top-color:var(--yel)}
+.srx-t{font-size:clamp(44px,12vw,80px)!important;text-align:left;color:var(--win)}
+.srx.loss .srx-t{color:var(--loss)}.srx.champ .srx-t{color:var(--yel)}
+.srx-sub{color:var(--mute);font-weight:600;margin-top:4px}
+.srx-games{display:flex;gap:6px;flex-wrap:wrap}
+.srx-games div{display:grid;justify-items:center;padding:6px 10px;background:var(--surf);min-width:64px}
+.srx-games span{font-size:11px;color:var(--mute);font-weight:700}
+.srx-games b{font-family:"Saira Condensed",Archivo,sans-serif;font-style:italic;font-size:20px}
+.srx-games .w b{color:var(--win)}.srx-games .l b{color:var(--loss)}
+.srx-games em{font-style:normal;font-size:12px;font-variant-numeric:tabular-nums}
+.srx-mvp{background:var(--surf);padding:14px;border-left:4px solid var(--yel)}
+.srx-mn{font-size:clamp(28px,7vw,40px);text-transform:uppercase;margin:2px 0}
+.srx-ml{font-weight:600}
+.srx-team{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.srx-team div{background:var(--surf);padding:10px 12px;display:grid}
+.srx-team span{font-size:12px;color:var(--mute)}.srx-team b{font-size:30px}
+.srx-go{justify-self:start}
 </style>
 
 <header class="bar"><div class="wrap"><button class="logo disp" id="homeBtn">The <b>Dynasty</b></button><button class="ghost" id="resetBtn" hidden>New game</button></div></header>
@@ -620,7 +646,7 @@ const $=s=>document.querySelector(s);
 const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const app=$('#app');
 const SAVE='dynasty-v1';
-const VERSION='0.39';
+const VERSION='0.40';
 const POS=['PG','SG','SF','PF','C'];
 const NB={PG:['SG'],SG:['PG','SF'],SF:['SG','PF'],PF:['SF','C'],C:['PF']};
 const natPos=p=>p.np||p.pos;
@@ -1212,6 +1238,38 @@ function season(){
   const rp=$('#replay');if(rp)rp.onclick=()=>ceremony();
   const mb=$('#mins');if(mb)mb.onclick=openMinutes;
   if(stab==='hl')highlights();
+  if(po){const r=pendingSeries();if(r!=null)seriesScreen(r)}
+}
+/* playoff series result screen */
+function mySeries(r){const sr=S.season.po.rounds[r]&&S.season.po.rounds[r].find(x=>x.a===0||x.b===0);if(!sr)return null;const k=need();const me=sr.a===0;const mw=me?sr.wa:sr.wb,ow=me?sr.wb:sr.wa;return {sr,mw,ow,opp:me?sr.b:sr.a,done:mw>=k||ow>=k,won:mw>=k}}
+function pendingSeries(){const se=S.season,po=se.po;se.srSeen=se.srSeen||[];let last=null;
+  for(let r=0;r<po.rounds.length;r++){const m=mySeries(r);if(m&&m.done&&!se.srSeen.includes(r))last=r}
+  if(last!=null)for(let r=0;r<last;r++)if(!se.srSeen.includes(r))se.srSeen.push(r);
+  return last}
+function seriesScreen(r){
+  const se=S.season,po=se.po,m=mySeries(r);if(!m||document.querySelector('.srx'))return;
+  const champ=m.won&&po.champ===0&&r===po.rounds.length-1;
+  const games=se.pg.filter(g=>g.r===r);
+  const agg={};games.forEach(g=>g.bx.forEach(x=>{if(x.id==='bench'||x.min<=0)return;const a=agg[x.id]||(agg[x.id]={gp:0,min:0,pts:0,reb:0,ast:0,stl:0,blk:0});a.gp++;['min','pts','reb','ast','stl','blk'].forEach(k=>a[k]+=x[k])}));
+  const rows=Object.entries(agg).map(([id,a])=>({p:byId[id],a,pg:k=>(a[k]/a.gp)})).sort((x,y)=>y.pg('pts')-x.pg('pts'));
+  const mvp=rows.slice().sort((x,y)=>(y.pg('pts')+1.1*y.pg('reb')+1.4*y.pg('ast'))-(x.pg('pts')+1.1*x.pg('reb')+1.4*x.pg('ast')))[0];
+  const ppg=(games.reduce((a,g)=>a+g.my,0)/Math.max(1,games.length)).toFixed(1),opg=(games.reduce((a,g)=>a+g.op,0)/Math.max(1,games.length)).toFixed(1);
+  const opp=esc(se.teams[m.opp].name);
+  const head=champ?'Champions':m.won?'Series won':'Eliminated';
+  const sub=champ?`The Dynasty beat ${opp} ${m.mw}–${m.ow} in the Finals`:m.won?`${ROUNDS[r]} · beat ${opp} ${m.mw}–${m.ow}`:`${ROUNDS[r]} · lost to ${opp} ${m.mw}–${m.ow}`;
+  const el=document.createElement('div');el.className=`srx ${champ?'champ':m.won?'win':'loss'}`;
+  el.innerHTML=`<canvas class="srx-conf"></canvas><div class="srx-in">
+   <div class="srx-head"><div class="slam disp srx-t">${[...head].map((ch,k)=>`<span style="animation-delay:${k*30}ms">${ch===' '?'&nbsp;':esc(ch)}</span>`).join('')}</div><div class="srx-sub">${sub}</div></div>
+   <div class="srx-games">${games.map(g=>`<div class="${g.my>g.op?'w':'l'}"><span>G${g.n}</span><b>${g.my>g.op?'W':'L'}</b><em>${g.my}–${g.op}${g.ot?' OT':''}</em></div>`).join('')}</div>
+   ${mvp?`<div class="srx-mvp"><div class="awl">${m.won?'Series hero':'Best of your guys'}</div><div class="disp srx-mn">${esc(mvp.p.n)}</div><div class="srx-ml">${mvp.pg('pts').toFixed(1)} pts · ${mvp.pg('reb').toFixed(1)} reb · ${mvp.pg('ast').toFixed(1)} ast</div></div>`:''}
+   <div class="srx-team"><div><span>Points per game</span><b class="disp">${ppg}</b></div><div><span>Allowed per game</span><b class="disp">${opg}</b></div></div>
+   <div class="scroll"><table><thead><tr><th class="l">Series averages</th><th>Min</th><th>Pts</th><th>Reb</th><th>Ast</th><th>Stl</th><th>Blk</th></tr></thead><tbody>${rows.map(x=>`<tr><td class="l">${esc(x.p.n)}</td><td>${x.pg('min').toFixed(0)}</td><td><b>${x.pg('pts').toFixed(1)}</b></td><td>${x.pg('reb').toFixed(1)}</td><td>${x.pg('ast').toFixed(1)}</td><td>${x.pg('stl').toFixed(1)}</td><td>${x.pg('blk').toFixed(1)}</td></tr>`).join('')}</tbody></table></div>
+   <button class="btn srx-go">${m.won&&!champ?'On to the next round':'Continue'}</button></div>`;
+  document.body.appendChild(el);requestAnimationFrame(()=>el.classList.add('on'));
+  el.querySelector('.srx-go').onclick=()=>{se.srSeen=se.srSeen||[];se.srSeen.push(r);save();el.classList.remove('on');setTimeout(()=>el.remove(),300)};
+  if(m.won&&!matchMedia('(prefers-reduced-motion: reduce)').matches){const cv=el.querySelector('.srx-conf'),ctx=cv.getContext('2d');const W=cv.width=innerWidth,H=cv.height=innerHeight;const cs=getComputedStyle(document.documentElement);const col=['--ball','--yel','--pur','--win'].map(v=>cs.getPropertyValue(v).trim());
+    const n=champ?220:90;const P=[...Array(n)].map(()=>({x:W*(.2+Math.random()*.6),y:H*.25,vx:(Math.random()-.5)*12,vy:-Math.random()*11-3,r:Math.random()*3,vr:(Math.random()-.5)*.3,w:6+Math.random()*7,h:3+Math.random()*4,c:col[Math.floor(Math.random()*col.length)]}));
+    const t0=performance.now();const f=now=>{const t=now-t0;ctx.clearRect(0,0,W,H);P.forEach(p=>{p.vy+=.3;p.x+=p.vx;p.y+=p.vy;p.r+=p.vr;ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.r);ctx.globalAlpha=Math.max(0,1-t/3000);ctx.fillStyle=p.c;ctx.fillRect(-p.w/2,-p.h/2,p.w,p.h);ctx.restore()});if(t<3000&&el.isConnected)requestAnimationFrame(f)};requestAnimationFrame(f)}
 }
 function ceremony(){
   const se=S.season,A=awards();if(!A)return;
@@ -1224,7 +1282,7 @@ function ceremony(){
      <div class="fc-art"><span class="fc-ini disp">${o.ini}</span><span class="fc-team">${o.team}</span></div>
      <div class="fc-name disp">${o.name}</div><div class="fc-sub">${o.sub}</div>
      ${o.stats?`<div class="fc-st">${o.stats.map(([l,v,d])=>`<div><b data-c="${v}" data-d="${d??1}">${Number(v).toFixed(d??1)}</b><span>${l}</span></div>`).join('')}</div>`:''}
-     ${o.mine?'<div class="fc-stamp disp">Yours</div>':''}</div>
+     ${o.mine?'<div class="fc-yours">Your player</div><div class="fc-stamp disp">Yours</div>':''}</div>
     <div class="fc-b"><div class="fc-bh disp">${o.name}</div>${o.back||''}<div class="fc-logo disp">The Dynasty</div></div></div></div>`;
   const pcard=(x,kicker,k,cls,kind)=>{const p=x.p,t=se.ps[p.id]||{gp:0};const hi=f=>t['hi_'+f]!=null?t['hi_'+f]:'–';const mini=cls==='mini';
     const front=kind==='def'?[['STL',x.stl],['BLK',x.blk],['REB',x.reb]]:[['PTS',x.pts],['REB',x.reb],['AST',x.ast]];
@@ -1314,7 +1372,7 @@ function awardsHtml(){
    <div class="mvp"><div class="awl">Most Valuable Player</div><div class="disp mvpn">${esc(A.mvp.p.n)}</div><div>${tn(A.mvp)} · ${se.rec[A.mvp.tm].w}–${se.rec[A.mvp.tm].l} ${A.mvp.tm===0?'· <b>Yours</b>':''}</div><div class="mvps">${line(A.mvp)}</div></div>
    <div class="awg">${card('Defensive Player',A.dpoy,`${tn(A.dpoy)} · ${A.dpoy.stl.toFixed(1)} stl · ${A.dpoy.blk.toFixed(1)} blk`)}${card('Sixth Man',A.six,A.six?`${tn(A.six)} · ${A.six.pts.toFixed(1)} pts`:'')}${c?`<div class="aw"><div class="awl">Coach of the Year</div><div class="awn">${esc(c.coach)} ${A.coy.i===0?'<span class="yours">Yours</span>':''}</div><div class="meta">${esc(c.name)} · ${se.rec[A.coy.i].w}–${se.rec[A.coy.i].l}, ${A.coy.diff>=0?'+':''}${Math.round(A.coy.diff)} wins over projection</div></div>`:''}</div>
    <div class="grp" style="margin-top:18px">All-NBA First Team</div>
-   <div class="anba">${A.allnba.map(x=>`<div class="${x.tm===0?'me':''}"><span><b>${esc(x.p.n)}</b><br><span class="meta">${tn(x)}</span></span><span class="meta" style="text-align:right">${line(x)}</span></div>`).join('')}</div>
+   <div class="anba">${A.allnba.map(x=>`<div class="${x.tm===0?'me':''}"><span><b>${esc(x.p.n)}</b> ${mine(x)}<br><span class="meta">${tn(x)}</span></span><span class="meta" style="text-align:right">${line(x)}</span></div>`).join('')}</div>
    <div class="grp" style="margin-top:18px">League leaders</div>
    <div class="leaders">${A.lead.map(x=>`<div class="ld ${x.tm===0?'mine':''}"><div class="ldv disp">${x[x.k].toFixed(1)}</div><div class="ldl">${x.l}</div><div class="ldn">${esc(x.p.n)}</div></div>`).join('')}</div>`;
 }
