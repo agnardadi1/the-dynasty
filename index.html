@@ -530,6 +530,12 @@ body.hard .ovr,body.hard .ovc,body.hard .stl{display:none}
 @media(prefers-reduced-motion:reduce){.aw2 *{animation:none!important;transition:none!important}.fc{opacity:1;transform:none}}
 .aw2-team .fc-name,.aw2-fin .fc-name{font-size:clamp(12px,3.3vw,18px);overflow-wrap:anywhere}
 .aw2-team .fc-b{padding:8px;gap:4px}.aw2-team .fc-bh{font-size:15px}.aw2-team .fc-bt{font-size:11px;gap:1px}.aw2-team .fc-bt div{padding:2px 0}.aw2-team .fc-logo{font-size:10px;margin-top:2px}
+.posstrip{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;margin-top:12px}
+.ps-b{display:grid;justify-items:center;gap:2px;padding:8px 2px;background:var(--surf);border-bottom:3px solid var(--line)}
+.ps-b span{font-size:11px;font-weight:700;color:var(--mute)}
+.ps-b b{font-size:20px;line-height:1}
+.ps-b.f{border-bottom-color:var(--ball)}.ps-b.f b{color:var(--ink)}
+.ps-b.o{border-bottom-color:var(--yel);background:color-mix(in srgb,var(--yel) 10%,var(--surf))}.ps-b.o b{font-size:13px;color:var(--yel);font-style:normal;font-family:Archivo,system-ui,sans-serif;font-weight:700}
 </style>
 
 <header class="bar"><div class="wrap"><button class="logo disp" id="homeBtn">The <b>Dynasty</b></button><button class="ghost" id="resetBtn" hidden>New game</button></div></header>
@@ -543,7 +549,7 @@ const $=s=>document.querySelector(s);
 const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const app=$('#app');
 const SAVE='dynasty-v1';
-const VERSION='0.34';
+const VERSION='0.35';
 const POS=['PG','SG','SF','PF','C'];
 const NB={PG:['SG'],SG:['PG','SF'],SF:['SG','PF'],PF:['SF','C'],C:['PF']};
 const natPos=p=>p.np||p.pos;
@@ -696,7 +702,7 @@ function draft(lastSlot){
    <section class="stick"><h2 class="h2 disp">Your lineup</h2><p class="sub">${done?'Roster complete.':`${left} spot${left>1?'s':''} left to fill`}</p><div class="slots">${slotsHtml(lastSlot)}</div></section>
    <section class="spinsec">${tip('draft','Hit Spin, then tap a player to see where he can play. Tap a spot to draft him.')}<div class="spinbox"><div class="reel disp" id="reel"><span>${S.spin?esc(poolName(S.spin).team):done?'Lineup set':'Spin to start'}</span></div><div class="dec disp" id="dec">${S.spin?esc(poolName(S.spin).dec):done?'':`${left} spot${left>1?'s':''} to fill`}</div>
     <div class="spinrow">${done?'<button class="btn" id="toReview">See your team</button>':S.spin?`<button class="btn sec" id="reroll" ${S.rerolls?'':'disabled'}>Re-spin (${S.rerolls} left)</button>`:'<button class="btn" id="spin">Spin</button>'}</div>${done?'':'<div class="autorow"><button class="ghost" id="autoOne">Auto pick</button><button class="ghost" id="autoAll">Auto-draft the rest</button></div>'}</div>
-    ${draftBalance()}<div class="list" id="list"></div></section></div>`;
+    ${posStrip()}${draftBalance()}<div class="list" id="list"></div></section></div>`;
   const sp=$('#spin');if(sp)sp.onclick=()=>spin(false);
   const a1=$('#autoOne');if(a1)a1.onclick=()=>{autoSpinPick();save();draft();scrollTo({top:0,behavior:'smooth'})};
   const aa=$('#autoAll');if(aa)aa.onclick=()=>{autoSpinAll();save();draft();scrollTo({top:0,behavior:'smooth'})};
@@ -733,7 +739,7 @@ function sixth(lastSlot){
   app.innerHTML=`<div class="screen wrap grid2">
    <section class="stick"><h2 class="h2 disp">Your lineup</h2><p class="sub">Starters set. One pick left.</p><div class="slots">${slotsHtml(lastSlot)}</div></section>
    <section class="spinsec"><div class="spinbox"><div class="reel disp"><span>Sixth man</span></div><div class="dec disp">Pick one of six</div>
-    <p class="sub" style="margin:10px 0 0">Real bench guys from their bench seasons. The rest of the bench stays random.</p><div class="autorow"><button class="ghost" id="autoSix">Auto pick</button></div></div>${draftBalance()}
+    <p class="sub" style="margin:10px 0 0">Real bench guys from their bench seasons. The rest of the bench stays random.</p><div class="autorow"><button class="ghost" id="autoSix">Auto pick</button></div></div>${posStrip()}${draftBalance()}
     <div class="list" id="list">${S.sixOpts.map((id,i)=>`<div class="plw">${playerRow(byId[id],i,false,hintFor(byId[id],'six'))}<div class="chooser" hidden><button class="chip nat">Draft as sixth man</button></div></div>`).join('')}</div></section></div>`;
   $('#autoSix').onclick=()=>{S.sixth=autoChoose(S.sixOpts.map(id=>byId[id]),'six').p.id;S.sixOpts=[];save();draft('six');scrollTo({top:0,behavior:'smooth'})};
   $('#list').querySelectorAll('.pl').forEach(b=>b.onclick=()=>{const ch=b.nextElementSibling,open=!ch.hidden;$('#list').querySelectorAll('.chooser').forEach(c=>c.hidden=true);$('#list').querySelectorAll('.pl').forEach(x=>x.classList.remove('sel'));if(open)return;ch.hidden=false;b.classList.add('sel');
@@ -905,6 +911,12 @@ function balanceHtml(jobs,ball,title){
   const st=ball>1.25?['bad','Crowded']:ball>1.05?['warn','Busy']:['ok','Shared well'];
   return `<div class="bal"><div class="bal-h"><span>${title||'Team balance'}</span><span class="bal-ball ${st[0]}">Ball ${Math.round(ball*100)}% · ${st[1]}</span></div>
    <div class="bal-g">${JOBS.map(([k,l])=>{const v=jobs[k]||0;return `<div class="bal-j ${v>=0.75?'jf':v<0.3?'je':''}"><span>${l}</span><div class="bal-t"><i style="width:${Math.round(v*100)}%"></i></div></div>`}).join('')}</div></div>`;
+}
+function posStrip(){
+  if(S.mode!=='five')return '';
+  const ini=n=>esc(n.split(' ').map(w=>w[0]).join('').slice(0,3));
+  const box=(lab,id)=>{const p=id&&byId[id];return `<div class="ps-b ${p?'f':'o'}"><span>${lab}</span><b class="disp">${p?ini(p.n):'Open'}</b></div>`};
+  return `<div class="posstrip">${POS.map((pos,i)=>box(pos,S.roster[i])).join('')}${box('6M',S.sixth)}</div>`;
 }
 function draftBalance(){if(diff()==='hard')return '';const P=draftP(S.roster,S.sixth);if(!P.length)return '';return balanceHtml(jobsOf(P),ballOf(P))}
 function hintFor(p,slotIdx){
@@ -1137,12 +1149,12 @@ function ceremony(){
       bindCards(stage);const cs=[...stage.querySelectorAll('.fc')];
       for(const c of cs){await wait(260);c.classList.add('in');countUp(c)}
       hint.style.visibility='visible';busy=false;return}
-    stage.innerHTML=`<div class="aw2-lab">${slam(st.label)}</div><div class="aw2-fin">${st.fin.join('')}</div><div class="aw2-sub">The finalists</div>`;
+    stage.innerHTML=`<div class="aw2-lab">${slam(st.label)}</div><div class="aw2-fin">${shuffle(st.fin.slice()).join('')}</div><div class="aw2-sub">The finalists</div>`;
     const fins=[...stage.querySelectorAll('.fc')];
     for(const c of fins){await wait(220);c.classList.add('in')}
     await wait(500);stage.querySelector('.aw2-fin').classList.add('pulse');stage.querySelector('.aw2-sub').textContent='And the winner is…';
     await wait(1500);
-    fins.forEach((c,k)=>c.classList.add(k===0?'pick':'out'));await wait(520);
+    fins.forEach(c=>c.classList.add(c.dataset.i==='0'?'pick':'out'));await wait(520);
     if(st.mvp)flashes();
     stage.innerHTML=`<div class="aw2-lab">${slam(st.label)}</div><div class="aw2-win">${st.win}</div>`;
     const w=stage.querySelector('.fc');bindCards(stage);await wait(30);w.classList.add('in','reveal');
