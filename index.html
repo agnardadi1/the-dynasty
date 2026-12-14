@@ -415,6 +415,32 @@ tr.me td{background:color-mix(in srgb,var(--ball) 16%,transparent)}
 .hint{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px;font-size:12px;font-weight:600;color:var(--mute)}
 .hint .hg{color:var(--win)}.hint .hc{color:var(--loss)}
 body.hard .ovr,body.hard .ovc,body.hard .stl{display:none}
+/* guide + tips */
+.homefoot{display:flex;justify-content:space-between;align-items:center;margin:-8px 0 28px}
+.homefoot .ver{margin:0}
+.homefoot .ghost{color:var(--ball);font-weight:600;padding-left:0}
+.guide .gt{color:var(--yel)!important}.guide .gt::before{display:none!important}
+.guide .cslide>div{text-align:left;max-width:520px}
+.gh{font-size:clamp(34px,8vw,52px);text-transform:uppercase;margin:8px 0 12px}
+.gp{font-size:17px;color:var(--mute);margin:0 0 22px;max-width:34em}
+.gv{background:var(--surf);padding:16px;border-left:4px solid var(--yel)}
+.gv-modes{display:grid;grid-template-columns:1fr 1fr;gap:8px;background:none;padding:0;border:0}
+.gv-modes div{background:var(--surf);padding:14px;border-left:4px solid var(--pur);display:grid;gap:4px}
+.gv-modes b{font-size:24px;text-transform:uppercase}.gv-modes span{font-size:13px;color:var(--mute)}
+.gpl{display:grid;gap:2px;margin-bottom:12px}.gpl span{font-size:13px;color:var(--mute)}
+.gchips{display:flex;gap:8px;flex-wrap:wrap}
+.gc{display:grid;place-items:center;min-height:44px;padding:6px 18px;background:var(--surf2);font-weight:700;clip-path:polygon(8px 0,100% 0,calc(100% - 8px) 100%,0 100%);line-height:1.1}
+.gc.on{background:var(--ball);color:var(--ballink)}.gc small{font-size:11px;font-weight:500;color:var(--loss)}
+.gv-jobs{display:grid;gap:8px}
+.gv-jobs div{display:grid;grid-template-columns:120px minmax(0,1fr);gap:10px;align-items:center;font-size:13px;color:var(--mute)}
+.gv-jobs i{display:block;height:10px;background:var(--ball)}
+.gv-jobs div:nth-child(4) span{color:var(--loss)}
+.gv-bug{display:flex;align-items:stretch;padding:0;border:0;background:none}
+.gv-bug .disp{background:var(--pur);color:#fff;font-size:56px;padding:4px 20px 0 14px;clip-path:polygon(0 0,100% 0,calc(100% - 16px) 100%,0 100%)}
+.gv-bug b{background:var(--surf);color:var(--yel);padding:0 24px 0 22px;margin-left:-10px;display:grid;place-items:center;clip-path:polygon(12px 0,100% 0,calc(100% - 12px) 100%,0 100%)}
+.tip{display:flex;align-items:center;justify-content:space-between;gap:12px;background:color-mix(in srgb,var(--yel) 14%,var(--surf));border-left:4px solid var(--yel);padding:10px 12px;margin:14px 0 12px;font-size:14px;animation:in .4s;transition:opacity .25s,transform .25s}
+.tip.gone{opacity:0;transform:translateY(-6px)}
+.tip-x{flex:none;font-weight:700;color:var(--yel);padding:8px 4px;min-height:40px}
 </style>
 
 <header class="bar"><div class="wrap"><button class="logo disp" id="homeBtn">The <b>Dynasty</b></button><button class="ghost" id="resetBtn" hidden>New game</button></div></header>
@@ -428,7 +454,7 @@ const $=s=>document.querySelector(s);
 const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const app=$('#app');
 const SAVE='dynasty-v1';
-const VERSION='0.28';
+const VERSION='0.29';
 const POS=['PG','SG','SF','PF','C'];
 const NB={PG:['SG'],SG:['PG','SF'],SF:['SG','PF'],PF:['SF','C'],C:['PF']};
 const natPos=p=>p.np||p.pos;
@@ -483,7 +509,7 @@ function staff(){
   const sign=v=>(v>=0?'+':'')+v.toFixed(1);
   const fitters=sel?rot.filter(r=>r.id!=='bench').map(r=>({p:byId[r.id],t:byId[r.id].tags.filter(t=>sel.c.tags.includes(t))})).filter(x=>x.t.length):[];
   app.innerHTML=`<div class="screen wrap stw">
-   <h2 class="h2 disp" style="font-size:34px">Coaching staff</h2>
+   <h2 class="h2 disp" style="font-size:34px">Coaching staff</h2>${tip('staff','Pick the coach with the biggest boost. The more of your players match his tags, the more he adds.')}
    <p class="sub">Coaches and styles only add. Players whose skill tags match the system get a boost.</p>
    <div class="co-meter">
     <div class="co-now"><span class="sub" style="margin:0">Team rating</span><span class="disp co-big">${sign(now)}</span><span class="co-from">from ${sign(base)}</span></div>
@@ -535,7 +561,7 @@ function home(){
   <div class="modes">
    ${modeCard('five','Starting Five','Five spins, five starters. The other 29 teams draft from whoever is left.','<i></i>'.repeat(5))}
    ${modeCard('twelve','Full Twelve','Starters, a backup at every spot and two extra guys. Spin for them, or run a real snake draft.','<i></i>'.repeat(5)+'<i class="b"></i>'.repeat(7))}
-  </div><p class="ver">v${VERSION}</p></div></div>`;
+  </div><div class="homefoot"><button class="ghost" id="howBtn">How it works</button><span class="ver">v${VERSION}</span></div></div></div>`;
   const cfg={po:true,len:7,dt:'spin',diff:'medium'};
   try{Object.assign(cfg,JSON.parse(localStorage.getItem('dynasty-cfg')||'{}'))}catch(e){}
   const paint=()=>{app.querySelectorAll('.sw').forEach(x=>{x.classList.toggle('on',cfg.po);x.setAttribute('aria-checked',cfg.po)});app.querySelectorAll('.seg.len').forEach(x=>x.classList.toggle('off',!cfg.po));app.querySelectorAll('.seg.len button').forEach(x=>x.classList.toggle('on',+x.dataset.len===cfg.len));app.querySelectorAll('.seg.dt button').forEach(x=>x.classList.toggle('on',x.dataset.dt===cfg.dt));app.querySelectorAll('.seg.df button').forEach(x=>x.classList.toggle('on',x.dataset.df===cfg.diff));
@@ -552,6 +578,7 @@ function home(){
     const m=b.dataset.start;S={phase:'draft',mode:m,cfg:{...cfg},roster:MODES[m].slots.map(()=>null),spin:null,rerolls:2};
     if(m==='twelve'&&cfg.dt==='snake'){S.phase='snake';S.sn={ord:shuffle([...Array(30).keys()]),pick:0,r:[...Array(30)].map(()=>Array(12).fill(null)),log:[]};snakeAdvance()}
     save();render();scrollTo(0,0)});
+  $('#howBtn').onclick=()=>guide();if(!seen('guide'))setTimeout(()=>guide(),250);
   const r=$('#resume');if(r)r.onclick=()=>{S=saved;render()};
 }
 
@@ -578,7 +605,7 @@ function draft(lastSlot){
   const done=left===0;
   app.innerHTML=`<div class="screen wrap grid2">
    <section class="stick"><h2 class="h2 disp">Your lineup</h2><p class="sub">${done?'Roster complete.':`${left} spot${left>1?'s':''} left to fill`}</p><div class="slots">${slotsHtml(lastSlot)}</div></section>
-   <section class="spinsec"><div class="spinbox"><div class="reel disp" id="reel"><span>${S.spin?esc(poolName(S.spin).team):done?'Lineup set':'Spin to start'}</span></div><div class="dec disp" id="dec">${S.spin?esc(poolName(S.spin).dec):done?'':`${left} spot${left>1?'s':''} to fill`}</div>
+   <section class="spinsec">${tip('draft','Hit Spin, then tap a player to see where he can play. Tap a spot to draft him.')}<div class="spinbox"><div class="reel disp" id="reel"><span>${S.spin?esc(poolName(S.spin).team):done?'Lineup set':'Spin to start'}</span></div><div class="dec disp" id="dec">${S.spin?esc(poolName(S.spin).dec):done?'':`${left} spot${left>1?'s':''} to fill`}</div>
     <div class="spinrow">${done?'<button class="btn" id="toReview">See your team</button>':S.spin?`<button class="btn sec" id="reroll" ${S.rerolls?'':'disabled'}>Re-spin (${S.rerolls} left)</button>`:'<button class="btn" id="spin">Spin</button>'}</div></div>
     ${draftBalance()}<div class="list" id="list"></div></section></div>`;
   const sp=$('#spin');if(sp)sp.onclick=()=>spin(false);
@@ -660,7 +687,7 @@ function snake(lastSlot){
   const myLast=sn.log.filter(x=>x.t!==0&&x.k>(sn.lastMine??-1));
   app.innerHTML=`<div class="screen wrap grid2">
    <section class="stick"><h2 class="h2 disp">Your lineup</h2><p class="sub">${done?'Draft complete.':`Round ${Math.floor(sn.pick/30)+1} of 12`}</p><div class="slots">${slotsHtml(lastSlot)}</div></section>
-   <section class="spinsec"><div class="spinbox"><div class="reel disp"><span>${done?'Draft over':'On the clock'}</span></div><div class="dec disp">${done?'':`Pick ${sn.pick+1} of 360`}</div>
+   <section class="spinsec">${tip('snake','Search for anyone, or filter by position. The other 29 teams pick right after you.')}<div class="spinbox"><div class="reel disp"><span>${done?'Draft over':'On the clock'}</span></div><div class="dec disp">${done?'':`Pick ${sn.pick+1} of 360`}</div>
     ${done?'<div class="spinrow"><button class="btn" id="toReview">See your team</button></div>':''}</div>
     ${!done&&myLast.length?`<details class="rounds" ${myLast.length<=6?'open':''}><summary>Since your last pick: ${myLast.length} players gone</summary><div class="gone">${myLast.slice(-12).reverse().map(x=>{const p=byId[x.id];return `<div><span class="meta">#${x.k+1}</span> ${esc(p.n)} <span class="meta">'${String(p.y).slice(2)}</span><b>${p.ovr}</b></div>`}).join('')}</div></details>`:''}
     ${draftBalance()}
@@ -882,7 +909,7 @@ function season(){
   else if(stab==='hl')body='<div id="hl"></div>';
   else if(stab==='po')body=poHtml()+roundsHtml();
   else if(stab==='aw')body=awardsHtml()+'<div style="margin-top:16px"><button class="btn sec" id="replay">Replay the ceremony</button></div>';
-  app.innerHTML=`<div class="screen wrap seasonwrap">
+  app.innerHTML=`<div class="screen wrap seasonwrap">${tip('season','Play games with the buttons below. Tabs at the bottom show standings, stats and highlights. Tap any team in League to see its roster.')}
 <div class="score"><div class="rec disp">${me.w}<span class="d">–</span>${me.l}</div><div class="scorebits">${over?(po&&po.champ==null?`<b>${ROUNDS[po.round]}</b><br>`:'<b>Season over.</b><br>'):''}<b>${rank}${['th','st','nd','rd'][rank%10>3||[11,12,13].includes(rank%100)?0:rank%10]}</b> of 30 · ${gb<=0?'<b>league best</b>':`${gb} back`}<br>${S.coach?`${esc(S.coach)} · ${esc((STYLES.find(x=>x.k===S.style)||STYLES[0]).n)}<br>`:''}${se.day?`Point diff ${((me.pf-me.pa)/se.day>=0?'+':'')}${((me.pf-me.pa)/se.day).toFixed(1)}`:'82 games to play'}</div></div>
    <div class="prog"><i style="width:${se.day/82*100}%"></i></div>
    <div class="ctl">${po&&po.champ==null?`<button class="btn" data-p="g">Next game</button><button class="btn sec" data-p="r">Sim round</button><button class="btn sec" data-p="a">Sim to the title</button>`:over?`<button class="btn" id="again">Play again</button>`:`<button class="btn" data-k="1">Next game</button><button class="btn sec" data-k="4">Sim week</button><button class="btn sec" data-k="82">${cfgOf().po?'Sim to playoffs':'Sim to end'}</button>`}</div>
@@ -1077,6 +1104,29 @@ function openMinutes(){
   $('#closeSheet').onclick=()=>{closeBox();season()};
   $('#autoM').onclick=()=>{se.teams[0].rot=userRotation();computeStr();save();openMinutes()};
   $('#sheetBody').querySelectorAll('.mb').forEach(b=>b.onclick=()=>{editMinutes(b.dataset.id,+b.dataset.d);const y=$('#sheet').scrollTop;openMinutes();$('#sheet').scrollTop=y});
+}
+function seen(k){try{return localStorage.getItem('dynasty-seen-'+k)==='1'}catch(e){return true}}
+function markSeen(k){try{localStorage.setItem('dynasty-seen-'+k,'1')}catch(e){}}
+function tip(k,t){return seen(k)?'':`<div class="tip" data-tip="${k}"><span>${t}</span><button class="tip-x" aria-label="Got it">Got it</button></div>`}
+document.addEventListener('click',e=>{const b=e.target.closest('.tip-x');if(!b)return;const t=b.closest('.tip');markSeen(t.dataset.tip);t.classList.add('gone');setTimeout(()=>t.remove(),250)});
+function guide(){
+  markSeen('guide');
+  const slides=[
+   `<div class="cl">How it works</div><div class="gh disp">Draft a team from 45 years of the NBA</div><p class="gp">Every player season since 1980 is in here. You build a team, the computer builds 29 more, and you play a full season.</p><div class="gv gv-modes"><div><b class="disp">Starting Five</b><span>5 spins, quick runs</span></div><div><b class="disp">Full Twelve</b><span>Full roster, spin or snake draft</span></div></div>`,
+   `<div class="cl">Drafting</div><div class="gh disp">Spin, tap, pick a spot</div><p class="gp">Spin for a random team and decade. Tap a player to see where he can play, then tap the spot to draft him. Nothing locks in until you tap a spot.</p><div class="gv gv-pick"><div class="gpl"><b>Magic Johnson</b><span>1986–87 · PG · age 27</span></div><div class="gchips"><span class="gc on">PG</span><span class="gc">SG<small>out of position</small></span></div></div>`,
+   `<div class="cl">Team building</div><div class="gh disp">Fit beats stars</div><p class="gp">There is one ball. Five scorers get in each other's way. Cover the five jobs and role players become gold.</p><div class="gv gv-jobs">${JOBS.map(([k,l],i)=>`<div><span>${l}</span><i style="width:${[100,85,100,40,70][i]}%"></i></div>`).join('')}</div>`,
+   `<div class="cl">The season</div><div class="gh disp">Coach it, sim it, win it</div><p class="gp">Pick a coach whose system fits your players. Then play games, set minutes, make the playoffs and see who takes the awards.</p><div class="gv gv-bug"><span class="disp">58–24</span><b>2nd of 30</b></div>`];
+  const el=document.createElement('div');el.className='cer guide';
+  el.innerHTML=`<div class="ctop"><span class="gt">The Dynasty</span><button class="ghost cskip">Skip</button></div><div class="cslides">${slides.map(h=>`<section class="cslide"><div>${h}</div></section>`).join('')}</div>
+   <div class="cbot"><button class="btn sec cprev">Back</button><div class="cdots">${slides.map(()=>'<i></i>').join('')}</div><button class="btn cnext">Next</button></div>`;
+  document.body.appendChild(el);requestAnimationFrame(()=>el.classList.add('on'));
+  const sc=el.querySelector('.cslides'),dots=[...el.querySelectorAll('.cdots i')],nx=el.querySelector('.cnext'),pv=el.querySelector('.cprev');
+  const idx=()=>Math.round(sc.scrollLeft/Math.max(1,sc.clientWidth));
+  const upd=()=>{const i=idx();dots.forEach((d,k)=>d.classList.toggle('on',k===i));nx.textContent=i===slides.length-1?"Let's play":'Next';pv.disabled=i===0};
+  const go=i=>sc.children[Math.max(0,Math.min(slides.length-1,i))].scrollIntoView({behavior:'smooth',block:'nearest',inline:'start'});
+  const key=e=>{if(e.key==='ArrowRight')go(idx()+1);if(e.key==='ArrowLeft')go(idx()-1);if(e.key==='Escape')close()};
+  const close=()=>{el.classList.remove('on');document.removeEventListener('keydown',key);setTimeout(()=>el.remove(),300)};
+  sc.addEventListener('scroll',()=>requestAnimationFrame(upd));nx.onclick=()=>idx()===slides.length-1?close():go(idx()+1);pv.onclick=()=>go(idx()-1);el.querySelector('.cskip').onclick=close;document.addEventListener('keydown',key);upd();
 }
 function closeBox(){$('#sheet').classList.remove('on');$('#scrim').classList.remove('on')}
 $('#scrim').onclick=closeBox;
