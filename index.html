@@ -570,6 +570,19 @@ body.hard .ovr,body.hard .ovc,body.hard .stl{display:none}
 .fl-c.set{color:var(--yel);animation:none}
 .fl-dec .fl-c{height:clamp(26px,7vw,34px);font-size:clamp(15px,4.2vw,22px)}
 .fl-dec .fl-c.set{color:var(--ball)}
+
+/* team badges + spin result */
+.tb{--ta:#5E3A9E;--tb:#1FB8A8;display:inline-grid;place-items:center;flex:none;width:34px;height:22px;background:var(--ta);border-bottom:3px solid var(--tb);clip-path:polygon(5px 0,100% 0,calc(100% - 5px) 100%,0 100%);vertical-align:middle}
+.tb i{font-size:12px;line-height:1;letter-spacing:.02em;font-style:italic}
+.tb-big{width:76px;height:56px;border-bottom-width:6px;clip-path:polygon(10px 0,100% 0,calc(100% - 10px) 100%,0 100%)}
+.tb-big i{font-size:26px}
+.tn{display:inline-flex;align-items:center;gap:8px;min-width:0}
+.spinres{display:flex;align-items:center;justify-content:center;gap:14px;text-align:left;padding:6px 0 4px;animation:in .4s}
+.sr-city{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.12em;color:var(--mute)}
+.sr-team{font-size:clamp(34px,8vw,50px);text-transform:uppercase;line-height:.95;color:#fff;text-shadow:3px 3px 0 var(--ta)}
+.sr-dec{font-size:22px;color:var(--tb);filter:brightness(1.3)}
+.sr-stars{font-size:13px;color:var(--mute);margin-top:4px}
+.spinres .sp-stage{flex:1}
 </style>
 
 <header class="bar"><div class="wrap"><button class="logo disp" id="homeBtn">The <b>Dynasty</b></button><button class="ghost" id="resetBtn" hidden>New game</button></div></header>
@@ -583,7 +596,7 @@ const $=s=>document.querySelector(s);
 const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const app=$('#app');
 const SAVE='dynasty-v1';
-const VERSION='0.37';
+const VERSION='0.38';
 const POS=['PG','SG','SF','PF','C'];
 const NB={PG:['SG'],SG:['PG','SF'],SF:['SG','PF'],PF:['SF','C'],C:['PF']};
 const natPos=p=>p.np||p.pos;
@@ -623,6 +636,23 @@ function index(){
   BEST=Object.values(pools).flat().reduce((m,p)=>{const c=m.get(p.n);if(!c||p.ovr>c.ovr)m.set(p.n,p);return m},new Map());BEST=[...BEST.values()].sort((a,b)=>b.ovr-a.ovr);
   SIX=Object.values(byId).filter(p=>p.id!=='bench'&&p.s[5]>=17&&p.ovr>=70&&p.ovr<=82&&(p.gs>=0?p.gs<=0.35:p.s[5]<=28));
 }
+/* period team colors: [from season, primary, secondary] per team code, newest last */
+const TC={ATL:[[1980,'#C8102E','#FDB927'],[1993,'#C8102E','#000000'],[2008,'#002B5C','#C8102E'],[2016,'#E03A3E','#C1D32F']],BOS:[[1980,'#007A33','#BA9653']],
+ NJN:[[1980,'#CE1141','#002A60'],[1991,'#002A60','#CE1141']],BRK:[[2013,'#000000','#FFFFFF']],CHH:[[1989,'#00788C','#1D1160']],CHA:[[2005,'#F26532','#1D428A']],CHO:[[2015,'#00788C','#1D1160']],
+ CHI:[[1980,'#CE1141','#000000']],CLE:[[1980,'#860038','#FDBB30'],[1984,'#F37021','#003DA5'],[1995,'#000000','#00A3E0'],[2004,'#860038','#FDBB30']],
+ DAL:[[1980,'#0064B1','#00843D'],[2002,'#002B5E','#00538C']],DEN:[[1980,'#003DA5','#FFC72C'],[1994,'#0E2240','#8B2131'],[2004,'#4FA8DE','#FDB927'],[2019,'#0E2240','#FEC524']],
+ DET:[[1980,'#C8102E','#1D42BA'],[1997,'#00788C','#8B1D41'],[2002,'#C8102E','#1D42BA']],GSW:[[1980,'#1D428A','#FFC72C'],[1998,'#002B5C','#FDB927'],[2011,'#1D428A','#FFC72C']],
+ HOU:[[1980,'#CE1141','#FDB927'],[1996,'#002B5C','#CE1141'],[2004,'#CE1141','#C4CED4']],IND:[[1980,'#002D62','#FDBB30']],KCK:[[1980,'#CE1141','#1D428A']],SAC:[[1986,'#CE1141','#1D428A'],[1995,'#5A2D81','#63727A']],
+ SDC:[[1980,'#1D428A','#C8102E']],LAC:[[1985,'#C8102E','#1D428A']],LAL:[[1980,'#552583','#FDB927']],VAN:[[1996,'#00B2A9','#BC7844']],MEM:[[2002,'#5D76A9','#12173F']],
+ MIA:[[1989,'#98002E','#F9A01B']],MIL:[[1980,'#00471B','#C8102E'],[1994,'#702F8A','#00471B'],[2007,'#00471B','#EEE1C6']],MIN:[[1990,'#236192','#00A94F'],[1997,'#005030','#236192'],[2009,'#0C2340','#236192'],[2018,'#0C2340','#78BE20']],
+ NOH:[[2003,'#00788C','#1D1160']],NOK:[[2006,'#00788C','#1D1160']],NOP:[[2014,'#0C2340','#85714D']],NYK:[[1980,'#006BB6','#F58426']],SEA:[[1980,'#00653A','#FFC200'],[1996,'#00653A','#9E1B32']],OKC:[[2009,'#007AC1','#EF3B24']],
+ ORL:[[1990,'#0077C0','#C4CED4']],PHI:[[1980,'#ED174C','#006BB6'],[1998,'#000000','#C8102E'],[2010,'#006BB6','#ED174C']],PHO:[[1980,'#1D1160','#E56020']],POR:[[1980,'#E03A3E','#000000']],
+ SAS:[[1980,'#000000','#C4CED4']],TOR:[[1996,'#753BBD','#CE1141'],[2009,'#CE1141','#000000']],UTA:[[1980,'#5A2D81','#00843D'],[1997,'#3E2680','#00B2A9'],[2005,'#002B5C','#7DA1C4'],[2011,'#002B5C','#F9A01B']],
+ WSB:[[1980,'#C8102E','#002B5C']],WAS:[[1998,'#002B5C','#C8102E']]};
+function teamCol(t,y){const L=TC[t]||[[0,'#5E3A9E','#1FB8A8']];let c=L[0];for(const e of L)if(y>=e[0])c=e;return {a:c[1],b:c[2]}}
+function badge(abbr,col,big){const light=/^#(F|E|D)/i.test(col.a)&&!/^#(E0|E5|E3|ED|D)/i.test(col.a);return `<span class="tb ${big?'tb-big':''}" style="--ta:${col.a};--tb:${col.b}"><i class="disp" style="color:${col.a==='#FFFFFF'?'#000':'#fff'}">${esc(abbr)}</i></span>`}
+function poolInfo(key){const ps=pools[key];const last=ps.reduce((a,p)=>p.y>a.y?p:a,ps[0]);const full=DB.teams[last.y+'-'+last.t]||last.t;const nk=nick(full);
+  return {t:last.t,y:last.y,col:teamCol(last.t,last.y),city:full.slice(0,full.length-nk.length).trim()||full,stars:ps.slice(0,3).map(p=>p.n.split(' ').slice(-1)[0])}}
 function poolName(key){const [f,d]=key.split('|');const ps=pools[key];const last=ps.reduce((a,p)=>p.y>a.y?p:a,ps[0]);return {team:nick(DB.teams[last.y+'-'+last.t]||f),full:DB.teams[last.y+'-'+last.t]||f,dec:decLabel(+d)}}
 
 /* ---------- screens ---------- */
@@ -734,7 +764,7 @@ function draft(lastSlot){
   const done=left===0;
   app.innerHTML=`<div class="screen wrap grid2">
    <section class="stick"><h2 class="h2 disp">Your lineup</h2><p class="sub">${done?'Roster complete.':`${left} spot${left>1?'s':''} left to fill`}</p><div class="slots">${slotsHtml(lastSlot)}</div></section>
-   <section class="spinsec">${tip('draft','Hit Spin, then tap a player to see where he can play. Tap a spot to draft him.')}<div class="spinbox"><div class="reel disp" id="reel"><span>${S.spin?esc(poolName(S.spin).team):done?'Lineup set':'Spin to start'}</span></div><div class="dec disp" id="dec">${S.spin?esc(poolName(S.spin).dec):done?'':`${left} spot${left>1?'s':''} to fill`}</div>
+   <section class="spinsec">${tip('draft','Hit Spin, then tap a player to see where he can play. Tap a spot to draft him.')}<div class="spinbox">${S.spin?(()=>{const pi=poolInfo(S.spin),nm=poolName(S.spin);return `<div class="spinres" id="reel" style="--ta:${pi.col.a};--tb:${pi.col.b}">${badge(pi.t,pi.col,true)}<div><div class="sr-city">${esc(pi.city)}</div><div class="sr-team disp">${esc(nm.team)}</div><div class="sr-dec disp">${esc(nm.dec)}</div></div></div>${diff()==='hard'?'':`<div class="sr-stars">Era stars: ${pi.stars.map(esc).join(', ')}</div>`}<div id="dec" hidden></div>`})():`<div class="reel disp" id="reel"><span>${done?'Lineup set':'Spin to start'}</span></div><div class="dec disp" id="dec">${done?'':`${left} spot${left>1?'s':''} to fill`}</div>`}
     <div class="spinrow">${done?'<button class="btn" id="toReview">See your team</button>':S.spin?`<button class="btn sec" id="reroll" ${S.rerolls?'':'disabled'}>Re-spin (${S.rerolls} left)</button>`:'<button class="btn" id="spin">Spin</button>'}</div>${done?'':'<div class="autorow"><button class="ghost" id="autoOne">Auto pick</button><button class="ghost" id="autoAll">Auto-draft the rest</button></div>'}</div>
     ${posStrip()}${draftBalance()}<div class="list" id="list"></div></section></div>`;
   const sp=$('#spin');if(sp)sp.onclick=()=>spin(false);
@@ -851,7 +881,7 @@ function twelveRot(roster,ai){const sl=MODES.twelve.slots;const ids=roster.map((
 function bestFit(roster,slots,cands){let best=null;for(const p of cands)for(let i=0;i<slots.length;i++){if(roster[i])continue;const f=fitType(p,slots[i]);if(!f)continue;const sc=p.ovr-(f==='oop'?5:0)+(i<5?2:0)+rnd()*4;if(!best||sc>best.s)best={p,i,s:sc}}return best}
 function nameTeams(rosters){const top=rosters.map(r=>r.filter(Boolean).map(id=>byId[id]).reduce((a,p)=>p.ovr>a.ovr?p:a));const last=top.map(p=>p.n.split(' ').slice(-1)[0]);
   return top.map((p,i)=>`Team ${last.filter(x=>x===last[i]).length>1?p.n.split(' ')[0][0]+'. ':''}${last[i]}`)}
-function leagueTeams(rosters,sixes){const names=nameTeams(rosters);return rosters.map((r,i)=>({key:'ai'+i,name:names[i],rot:r.length===5?fiveRot(r,sixes&&sixes[i]):twelveRot(r,true),slots:r,coach:COACHES[Math.floor(rnd()*COACHES.length)].n}))}
+function leagueTeams(rosters,sixes){const names=nameTeams(rosters);return rosters.map((r,i)=>({key:'ai'+i,name:names[i],col:(()=>{const b=r.filter(Boolean).map(id=>byId[id]).reduce((a,p)=>p.ovr>a.ovr?p:a);return teamCol(b.t,b.y)})(),rot:r.length===5?fiveRot(r,sixes&&sixes[i]):twelveRot(r,true),slots:r,coach:COACHES[Math.floor(rnd()*COACHES.length)].n}))}
 function aiDraft(){
   const slots=MODES[S.mode].slots;const taken=new Set(S.roster.map(id=>byId[id].n));if(S.sixth)taken.add(byId[S.sixth].n);
   const R=[...Array(29)].map(()=>Array(slots.length).fill(null));const order=shuffle([...Array(29).keys()]);
@@ -1117,7 +1147,8 @@ function review(){
 
 function standingsRows(){const se=S.season;return se.teams.map((t,i)=>({i,name:t.name,...se.rec[i]})).sort((a,b)=>(b.w-b.l)-(a.w-a.l)||(b.pf-b.pa)-(a.pf-a.pa))}
 let stab='team',statCat='pts';
-function standingsHtml(rows){return `<div class="scroll"><table><thead><tr><th class="rk">#</th><th class="l">Team</th><th>W</th><th>L</th><th>Pct</th><th>Diff</th></tr></thead><tbody>${rows.map((r,i)=>{const gp=r.w+r.l;return `<tr class="${r.i===0?'me':''} tap" data-team="${r.i}"><td class="rk">${i+1}</td><td class="l">${esc(r.name)}</td><td>${r.w}</td><td>${r.l}</td><td>${gp?(r.w/gp).toFixed(3).replace(/^0/,''):'.000'}</td><td>${gp?((r.pf-r.pa)/gp>=0?'+':'')+((r.pf-r.pa)/gp).toFixed(1):'–'}</td></tr>`}).join('')}</tbody></table></div>`}
+function teamBadge(i){const t=S.season.teams[i];const col=i===0?{a:'#5E3A9E',b:'#F2C230'}:t.col||{a:'#21505B',b:'#8FB3B0'};const ab=i===0?'DYN':t.name.replace(/^Team (\w\. )?/,'').slice(0,3).toUpperCase();return badge(ab,col)}
+function standingsHtml(rows){return `<div class="scroll"><table><thead><tr><th class="rk">#</th><th class="l">Team</th><th>W</th><th>L</th><th>Pct</th><th>Diff</th></tr></thead><tbody>${rows.map((r,i)=>{const gp=r.w+r.l;return `<tr class="${r.i===0?'me':''} tap" data-team="${r.i}"><td class="rk">${i+1}</td><td class="l"><span class="tn">${teamBadge(r.i)}${esc(r.name)}</span></td><td>${r.w}</td><td>${r.l}</td><td>${gp?(r.w/gp).toFixed(3).replace(/^0/,''):'.000'}</td><td>${gp?((r.pf-r.pa)/gp>=0?'+':'')+((r.pf-r.pa)/gp).toFixed(1):'–'}</td></tr>`}).join('')}</tbody></table></div>`}
 function yourStatsHtml(se){return `<div class="scroll"><table><thead><tr><th class="l">Player</th><th>GP</th><th>Min</th><th>Pts</th><th>Reb</th><th>Ast</th></tr></thead><tbody>${se.teams[0].rot.map(({id})=>{const p=byId[id],t=se.ps[id];const a=k=>t&&t.gp?(t[k]/t.gp).toFixed(1):'–';return `<tr><td class="l">${esc(p.n)}</td><td>${t?t.gp:0}</td><td>${a('min')}</td><td>${a('pts')}</td><td>${a('reb')}</td><td>${a('ast')}</td></tr>`}).join('')}</tbody></table></div>`}
 function leagueStatsHtml(){
   const se=S.season;const cats=[['pts','PPG'],['reb','RPG'],['ast','APG'],['stl','SPG'],['blk','BPG']];
@@ -1373,7 +1404,7 @@ function openTeam(i){
   const se=S.season,t=se.teams[i],rec=se.rec[i];const st=STR[i]||strength(t.rot);
   const rows=t.rot.filter(r=>r.id!=='bench').map((r,k)=>{const p=byId[r.id];const si=t.slots?t.slots.indexOf(r.id):-1;const sl=MODES[t.slots&&t.slots.length===12?'twelve':'five'].slots;const slot=si<0?(t.slots?'6M':''):(sl[si]==='FLEX'?'X':sl[si]);
     return `<tr><td class="l">${slot?`<b style="color:var(--ball)">${slot}</b> `:''}${esc(p.n)}${r.oop?' <span class="oop">oop</span>':''}</td><td>'${String(p.y).slice(2)} ${esc(nick(DB.teams[p.y+'-'+p.t]||p.t))}</td><td>${Math.round(r.m)}</td><td class="ovc"><b>${p.ovr}</b></td></tr>`}).join('');
-  $('#sheetBody').innerHTML=`<div class="bxhead"><div><div class="sub" style="margin:0">${rec.w}–${rec.l} · net ${st.net>=0?'+':''}${st.net.toFixed(1)}${t.coach?` · ${esc(t.coach)}`:''}</div><div class="disp" style="font-size:30px">${esc(t.name)}</div></div></div>
+  $('#sheetBody').innerHTML=`<div class="bxhead"><div><div class="sub" style="margin:0">${rec.w}–${rec.l} · net ${st.net>=0?'+':''}${st.net.toFixed(1)}${t.coach?` · ${esc(t.coach)}`:''}</div><div class="tn" style="gap:10px">${teamBadge(i)}<div class="disp" style="font-size:30px">${esc(t.name)}</div></div></div></div>
    <div class="scroll"><table><thead><tr><th class="l">Player</th><th>Season</th><th>Min</th><th class="ovc">OVR</th></tr></thead><tbody>${rows}</tbody></table></div>
    <div style="margin-top:20px"><button class="btn sec" id="closeSheet" style="width:100%">Close</button></div>`;
   $('#sheet').classList.add('on');$('#scrim').classList.add('on');$('#closeSheet').onclick=closeBox;
