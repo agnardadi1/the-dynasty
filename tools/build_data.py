@@ -55,7 +55,7 @@ for k,r in tot.items():
     if astp>=25: T['Playmaker']=astp/25
     if usg>=29 and astp<25: T['Volume scorer']=usg/29
     elif usg>=25 or stats['pts']>=17: T['Scorer']=max(usg/25,stats['pts']/17)
-    if (tpa36>=3.5 and tpp>=max(.335,.355-(tpa36-3.5)*.004)) or (tpa36>=2.5 and tpp>=.385 and tpa>=80): T['Stretch big' if big else 'Shooter']=tpp/.355
+    if (tpa36>=3.5 and tpp>=(.34 if tpa36>=8 else .355)) or (tpa36>=2.5 and tpp>=.385 and tpa>=80): T['Stretch big' if big else 'Shooter']=tpp/.355
     if rel_ts>=.045 and usg>=16: T['Efficient']=1+rel_ts*5
     if blkp>=3.5: T['Rim protector']=blkp/3.5
     if dbpm>=1.2 and (not big or (stlp>=2.0 and blkp>=2.5)): T['Perimeter D']=1+dbpm/3
