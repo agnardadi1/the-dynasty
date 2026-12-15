@@ -646,6 +646,22 @@ body.hard .ovr,body.hard .ovc,body.hard .stl{display:none}
 .ld-t{font-size:clamp(48px,12vw,80px);color:var(--ink);text-transform:uppercase;text-shadow:4px 4px 0 var(--pur)}
 .ld-bar{width:min(320px,70vw);height:6px;background:var(--surf);margin:18px auto 10px;overflow:hidden;transform:skewX(-20deg)}
 .ld-bar i{display:block;height:100%;width:4%;background:linear-gradient(90deg,var(--ball),var(--yel));transition:width .2s}
+
+/* player card */
+.pc-h{display:flex;gap:14px;align-items:center}
+.pc-n{font-size:clamp(28px,7vw,40px);text-transform:uppercase;line-height:.95;color:#fff;text-shadow:3px 3px 0 var(--ta)}
+.pc-ovr{margin-left:auto;font-size:44px;color:var(--yel);flex:none}
+.pc-g{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px}
+.pc-g div{display:grid;justify-items:center;background:var(--surf);padding:8px 2px}
+.pc-g b{font-size:22px;color:var(--ink);font-variant-numeric:tabular-nums}
+.pc-g span{font-size:11px;color:var(--mute);font-weight:700}
+.pc-hi{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}
+.pc-hi div{display:grid;justify-items:center;background:var(--surf);padding:8px 2px}
+.pc-hi span{font-size:11px;color:var(--mute)}.pc-hi b{font-size:18px}
+@media(max-width:420px){.pc-g{grid-template-columns:repeat(3,minmax(0,1fr))}.pc-hi span{font-size:10px}}
+tr.tap{cursor:pointer}
+.anba div.tap{cursor:pointer}
+.plq{font:inherit;font-size:16px;width:100%;padding:12px 14px;background:var(--surf);border:1px solid var(--line);color:var(--ink)}
 </style>
 
 <header class="bar"><div class="wrap"><button class="logo disp" id="homeBtn">The <b>Dynasty</b></button><button class="ghost" id="resetBtn" hidden>New game</button></div></header>
@@ -659,7 +675,7 @@ const $=s=>document.querySelector(s);
 const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const app=$('#app');
 const SAVE='dynasty-v1';
-const VERSION='0.41';
+const VERSION='0.42';
 const POS=['PG','SG','SF','PF','C'];
 const NB={PG:['SG'],SG:['PG','SF'],SF:['SG','PF'],PF:['SF','C'],C:['PF']};
 const natPos=p=>p.np||p.pos;
@@ -1209,12 +1225,12 @@ function standingsRows(){const se=S.season;return se.teams.map((t,i)=>({i,name:t
 let stab='team',statCat='pts';
 function teamBadge(i){const t=S.season.teams[i];const col=i===0?{a:'#5E3A9E',b:'#F2C230'}:t.col||{a:'#21505B',b:'#8FB3B0'};const ab=i===0?'DYN':t.name.replace(/^Team (\w\. )?/,'').slice(0,3).toUpperCase();return badge(ab,col)}
 function standingsHtml(rows){return `<div class="scroll"><table><thead><tr><th class="rk">#</th><th class="l">Team</th><th>W</th><th>L</th><th>Pct</th><th>Diff</th></tr></thead><tbody>${rows.map((r,i)=>{const gp=r.w+r.l;return `<tr class="${r.i===0?'me':''} tap" data-team="${r.i}"><td class="rk">${i+1}</td><td class="l"><span class="tn">${teamBadge(r.i)}${esc(r.name)}</span></td><td>${r.w}</td><td>${r.l}</td><td>${gp?(r.w/gp).toFixed(3).replace(/^0/,''):'.000'}</td><td>${gp?((r.pf-r.pa)/gp>=0?'+':'')+((r.pf-r.pa)/gp).toFixed(1):'–'}</td></tr>`}).join('')}</tbody></table></div>`}
-function yourStatsHtml(se){return `<div class="scroll"><table><thead><tr><th class="l">Player</th><th>GP</th><th>Min</th><th>Pts</th><th>Reb</th><th>Ast</th></tr></thead><tbody>${se.teams[0].rot.map(({id})=>{const p=byId[id],t=se.ps[id];const a=k=>t&&t.gp?(t[k]/t.gp).toFixed(1):'–';return `<tr><td class="l">${esc(p.n)}</td><td>${t?t.gp:0}</td><td>${a('min')}</td><td>${a('pts')}</td><td>${a('reb')}</td><td>${a('ast')}</td></tr>`}).join('')}</tbody></table></div>`}
+function yourStatsHtml(se){return `<div class="scroll"><table><thead><tr><th class="l">Player</th><th>GP</th><th>Min</th><th>Pts</th><th>Reb</th><th>Ast</th></tr></thead><tbody>${se.teams[0].rot.map(({id})=>{const p=byId[id],t=se.ps[id];const a=k=>t&&t.gp?(t[k]/t.gp).toFixed(1):'–';return `<tr class="${id==='bench'?'':'tap'}" ${id==='bench'?'':`data-pl="${esc(id)}"`}><td class="l">${esc(p.n)}</td><td>${t?t.gp:0}</td><td>${a('min')}</td><td>${a('pts')}</td><td>${a('reb')}</td><td>${a('ast')}</td></tr>`}).join('')}</tbody></table></div>`}
 function leagueStatsHtml(){
   const se=S.season;const cats=[['pts','PPG'],['reb','RPG'],['ast','APG'],['stl','SPG'],['blk','BPG']];
   const L=Object.entries(se.ps).filter(([id,t])=>id!=='bench'&&t.gp>=Math.min(10,se.day||1)).map(([id,t])=>({id,tm:t.tm??0,v:t[statCat]/t.gp})).sort((a,b)=>b.v-a.v).slice(0,10);
   return `<div class="seg cat" style="margin-bottom:14px">${cats.map(([k,l])=>`<button data-cat="${k}" class="${statCat===k?'on':''}" style="flex:1">${l}</button>`).join('')}</div>
-   ${L.length?`<div class="anba">${L.map((x,i)=>`<div class="${x.tm===0?'me':''}"><span><span class="meta">${i+1}</span> <b>${esc(byId[x.id].n)}</b><br><span class="meta">${esc(se.teams[x.tm].name)}</span></span><span class="disp" style="font-size:26px">${x.v.toFixed(1)}</span></div>`).join('')}</div>`:'<div class="empty">League leaders show up once games are played.</div>'}`;
+   ${L.length?`<div class="anba">${L.map((x,i)=>`<div class="${x.tm===0?'me':''} tap" data-pl="${esc(x.id)}"><span><span class="meta">${i+1}</span> <b>${esc(byId[x.id].n)}</b><br><span class="meta">${esc(se.teams[x.tm].name)}</span></span><span class="disp" style="font-size:26px">${x.v.toFixed(1)}</span></div>`).join('')}</div>`:'<div class="empty">League leaders show up once games are played.</div>'}`;
 }
 function season(){
   const se=S.season;if(!STR.length)computeStr();
@@ -1231,11 +1247,12 @@ function season(){
   let body='';
   if(stab==='team')body=`${next?`<div class="next"><div><div class="lbl">Game ${se.day+1} · ${next[0]===0?'Home':'Away'}</div><div style="font-weight:600">${next[0]===0?'vs':'at'} ${esc(se.teams[nextOpp].name)} <span style="color:var(--mute);font-weight:400">(${se.rec[nextOpp].w}–${se.rec[nextOpp].l})</span></div></div></div>`:''}<div class="pohead" style="margin-bottom:6px"><span class="grp" style="margin:0">Your players</span><button class="btn sec" id="mins" style="min-height:40px;padding:0 16px">Set minutes</button></div>${injLine(se)}${diff()==='hard'?'':balanceHtml(STR[0].jobs,STR[0].usage/STR[0].ballCap,'Team balance on the floor')}${yourStatsHtml(se)}`;
   else if(stab==='league')body=`<div class="grp">Standings · tap a team to see its roster</div>${standingsHtml(rows)}`;
-  else if(stab==='stats')body=`<div class="grp">League leaders</div>${leagueStatsHtml()}`;
+  else if(stab==='stats')body=`<input id="plq" class="plq" type="search" placeholder="Find any player in the league" autocomplete="off"><div id="plr"></div><div class="grp" style="margin-top:16px">League leaders</div>${leagueStatsHtml()}`;
   else if(stab==='hl')body='<div id="hl"></div>';
   else if(stab==='po')body=poHtml()+roundsHtml();
   else if(stab==='aw')body=awardsHtml()+'<div style="margin-top:16px"><button class="btn sec" id="replay">Replay the ceremony</button></div>';
-  app.innerHTML=`<div class="screen wrap seasonwrap">${tip('season','Play games with the buttons below. Tabs at the bottom show standings, stats and highlights. Tap any team in League to see its roster.')}
+  const sk=stab+'|'+(se.po?1:0);const anim=sk!==window.__lastSeasonKey;window.__lastSeasonKey=sk;
+  app.innerHTML=`<div class="${anim?'screen ':''}wrap seasonwrap">${tip('season','Play games with the buttons below. Tabs at the bottom show standings, stats and highlights. Tap any team in League to see its roster.')}
 <div class="score"><div class="rec disp">${me.w}<span class="d">–</span>${me.l}</div><div class="scorebits">${over?(po&&po.champ==null?`<b>${ROUNDS[po.round]}</b><br>`:'<b>Season over.</b><br>'):''}<b>${rank}${['th','st','nd','rd'][rank%10>3||[11,12,13].includes(rank%100)?0:rank%10]}</b> of 30 · ${gb<=0?'<b>league best</b>':`${gb} back`}<br>${S.coach?`${esc(S.coach)} · ${esc((STYLES.find(x=>x.k===S.style)||STYLES[0]).n)}<br>`:''}${se.day?`Point diff ${((me.pf-me.pa)/se.day>=0?'+':'')}${((me.pf-me.pa)/se.day).toFixed(1)}`:'82 games to play'}</div></div>
    <div class="prog"><i style="width:${se.day/82*100}%"></i></div>
    <div class="ctl">${po&&po.champ==null?`<button class="btn" data-p="g">Next game</button><button class="btn sec" data-p="r">Sim round</button><button class="btn sec" data-p="a">Sim to the title</button>`:over?`<button class="btn" id="again">Play again</button>`:`<button class="btn" data-k="1">Next game</button><button class="btn sec" data-k="4">Sim week</button><button class="btn sec" data-k="82">${cfgOf().po?'Sim to playoffs':'Sim to end'}</button>`}</div>
@@ -1250,6 +1267,9 @@ function season(){
   app.querySelectorAll('[data-cat]').forEach(b=>b.onclick=()=>{statCat=b.dataset.cat;season()});
   const rp=$('#replay');if(rp)rp.onclick=()=>ceremony();
   const mb=$('#mins');if(mb)mb.onclick=openMinutes;
+  const q=$('#plq');if(q)q.oninput=()=>{const v=q.value.trim().toLowerCase();if(v.length<2){$('#plr').innerHTML='';return}
+    const hits=[];se.teams.forEach((t,ti)=>t.rot.forEach(r=>{if(r.id!=='bench'&&byId[r.id].n.toLowerCase().includes(v))hits.push({id:r.id,ti})}));
+    $('#plr').innerHTML=hits.length?`<div class="anba" style="margin-top:8px">${hits.slice(0,10).map(h=>`<div class="tap ${h.ti===0?'me':''}" data-pl="${esc(h.id)}"><span><b>${esc(byId[h.id].n)}</b><br><span class="meta">${esc(se.teams[h.ti].name)} · '${String(byId[h.id].y).slice(2)} · ${esc(natPos(byId[h.id]).join('/'))}</span></span><span class="meta">›</span></div>`).join('')}</div>`:'<div class="empty" style="padding:12px 0">Nobody by that name is in this league.</div>'};
   if(stab==='hl')highlights();
   if(po){const r=pendingSeries();if(r!=null)seriesScreen(r)}
 }
@@ -1485,7 +1505,7 @@ function roundsHtml(){
   return `<div class="grp" style="margin-top:22px">${po.champ!=null?'Finals':ROUNDS[cur]}</div><div class="series">${po.rounds[cur].map(seriesHtml).join('')}</div>
    ${prev.length?`<details class="rounds"><summary>Earlier rounds</summary>${prev.map(({r,i})=>`<div class="grp">${ROUNDS[i]}</div><div class="series">${r.map(seriesHtml).join('')}</div>`).join('')}</details>`:''}`;
 }
-function boxTable(rows){return `<div class="scroll"><table><thead><tr><th class="l">Player</th><th>Min</th><th>Pts</th><th>Reb</th><th>Ast</th><th>Stl</th><th>Blk</th></tr></thead><tbody>${rows.filter(r=>r.min>0).map(r=>`<tr><td class="l">${esc(byId[r.id].n)}</td><td>${r.min}</td><td><b>${r.pts}</b></td><td>${r.reb}</td><td>${r.ast}</td><td>${r.stl}</td><td>${r.blk}</td></tr>`).join('')}</tbody></table></div>`}
+function boxTable(rows){return `<div class="scroll"><table><thead><tr><th class="l">Player</th><th>Min</th><th>Pts</th><th>Reb</th><th>Ast</th><th>Stl</th><th>Blk</th></tr></thead><tbody>${rows.filter(r=>r.min>0).map(r=>`<tr class="${r.id==='bench'?'':'tap'}" ${r.id==='bench'?'':`data-pl="${esc(r.id)}"`}><td class="l">${esc(byId[r.id].n)}</td><td>${r.min}</td><td><b>${r.pts}</b></td><td>${r.reb}</td><td>${r.ast}</td><td>${r.stl}</td><td>${r.blk}</td></tr>`).join('')}</tbody></table></div>`}
 function openBox(g){
   const se=S.season;const opp=se.teams[g.opp].name;
   $('#sheetBody').innerHTML=`<div class="bxhead"><div><div class="sub" style="margin:0">${g.r!=null?`${ROUNDS[g.r]} · Game ${g.n}`:`Game ${g.d+1}`} · ${g.home?'Home':'Away'}</div><div class="disp" style="font-size:26px">${g.my>g.op?'Win':'Loss'} ${g.home?'vs':'at'} ${esc(opp)}</div></div><div class="bxsc disp">${g.my}–${g.op}</div></div>
@@ -1495,7 +1515,7 @@ function openBox(g){
 function openTeam(i){
   const se=S.season,t=se.teams[i],rec=se.rec[i];const st=STR[i]||strength(t.rot);
   const rows=t.rot.filter(r=>r.id!=='bench').map((r,k)=>{const p=byId[r.id];const si=t.slots?t.slots.indexOf(r.id):-1;const sl=MODES[t.slots&&t.slots.length===12?'twelve':'five'].slots;const slot=si<0?(t.slots?'6M':''):(sl[si]==='FLEX'?'X':sl[si]);
-    return `<tr><td class="l">${slot?`<b style="color:var(--ball)">${slot}</b> `:''}${esc(p.n)}${r.oop?' <span class="oop">oop</span>':''}</td><td>'${String(p.y).slice(2)} ${esc(nick(DB.teams[p.y+'-'+p.t]||p.t))}</td><td>${Math.round(r.m)}</td><td class="ovc"><b>${p.ovr}</b></td></tr>`}).join('');
+    return `<tr class="tap" data-pl="${esc(r.id)}"><td class="l">${slot?`<b style="color:var(--ball)">${slot}</b> `:''}${esc(p.n)}${r.oop?' <span class="oop">oop</span>':''}</td><td>'${String(p.y).slice(2)} ${esc(nick(DB.teams[p.y+'-'+p.t]||p.t))}</td><td>${Math.round(r.m)}</td><td class="ovc"><b>${p.ovr}</b></td></tr>`}).join('');
   $('#sheetBody').innerHTML=`<div class="bxhead"><div><div class="sub" style="margin:0">${rec.w}–${rec.l} · net ${st.net>=0?'+':''}${st.net.toFixed(1)}${t.coach?` · ${esc(t.coach)}`:''}</div><div class="tn" style="gap:10px">${teamBadge(i)}<div class="disp" style="font-size:30px">${esc(t.name)}</div></div></div></div>
    <div class="scroll"><table><thead><tr><th class="l">Player</th><th>Season</th><th>Min</th><th class="ovc">OVR</th></tr></thead><tbody>${rows}</tbody></table></div>
    <div style="margin-top:20px"><button class="btn sec" id="closeSheet" style="width:100%">Close</button></div>`;
@@ -1544,6 +1564,24 @@ function guide(){
   const close=()=>{el.classList.remove('on');document.removeEventListener('keydown',key);setTimeout(()=>el.remove(),300)};
   sc.addEventListener('scroll',()=>requestAnimationFrame(upd));nx.onclick=()=>idx()===slides.length-1?close():go(idx()+1);pv.onclick=()=>go(idx()-1);el.querySelector('.cskip').onclick=close;document.addEventListener('keydown',key);upd();
 }
+/* player card: tap any player in the season */
+function openPlayer(id){
+  const p=byId[id];if(!p)return;const se=S.season;const t=se&&se.ps[id];
+  const tm=t?t.tm??0:null;const team=tm!=null&&se?se.teams[tm]:null;const col=teamCol(p.t,p.y);
+  const full=DB.teams[p.y+'-'+p.t]||p.t;const hard=diff()==='hard';
+  const real=[['PTS',p.s[0]],['REB',p.s[1]],['AST',p.s[2]],['STL',p.s[3]],['BLK',p.s[4]],['MIN',p.s[5]]];
+  const sim=t&&t.gp?[['PTS',t.pts/t.gp],['REB',t.reb/t.gp],['AST',t.ast/t.gp],['STL',t.stl/t.gp],['BLK',t.blk/t.gp],['MIN',t.min/t.gp]]:null;
+  const highs=t&&t.hi_pts!=null?[['Points',t.hi_pts],['Rebounds',t.hi_reb],['Assists',t.hi_ast],['Steals',t.hi_stl],['Blocks',t.hi_blk]]:null;
+  const grid=a=>`<div class="pc-g">${a.map(([l,v])=>`<div><b class="disp">${Number(v).toFixed(1)}</b><span>${l}</span></div>`).join('')}</div>`;
+  $('#sheetBody').innerHTML=`<div class="pc-h" style="--ta:${col.a};--tb:${col.b}">${badge(p.t,col,true)}<div style="min-width:0"><div class="sr-city">${esc(full)} · ${p.y-1}–${String(p.y).slice(2)}</div><div class="disp pc-n">${esc(p.n)}</div><div class="sub" style="margin:0">${esc(natPos(p).join('/'))} · age ${p.age}${team?` · plays for ${esc(team.name)}`:''}</div></div>${hard?'':`<div class="pc-ovr disp">${p.ovr}</div>`}</div>
+   ${p.tags.length?`<div class="tags" style="margin:12px 0 4px">${p.tags.map(x=>`<span class="tag">${x}</span>`).join('')}</div>`:''}
+   ${sim?`<div class="grp" style="margin-top:16px">This season · ${t.gp} games</div>${grid(sim)}`:''}
+   ${highs?`<div class="grp" style="margin-top:16px">Season highs</div><div class="pc-hi">${highs.map(([l,v])=>`<div><span>${l}</span><b>${v}</b></div>`).join('')}</div>`:''}
+   ${hard?'':`<div class="grp" style="margin-top:16px">Real ${p.y-1}–${String(p.y).slice(2)} season</div>${grid(real)}`}
+   <div style="margin-top:20px"><button class="btn sec" id="closeSheet" style="width:100%">Close</button></div>`;
+  $('#sheet').classList.add('on');$('#scrim').classList.add('on');$('#closeSheet').onclick=closeBox;$('#sheet').scrollTop=0;
+}
+document.addEventListener('click',e=>{const r=e.target.closest('[data-pl]');if(!r||!S||!S.season)return;e.stopPropagation();openPlayer(r.dataset.pl)},true);
 function closeBox(){$('#sheet').classList.remove('on');$('#scrim').classList.remove('on')}
 $('#scrim').onclick=closeBox;
 app.addEventListener('click',e=>{const tr=e.target.closest('[data-team]');if(tr)openTeam(+tr.dataset.team)});
