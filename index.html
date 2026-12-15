@@ -744,7 +744,7 @@ tr.tap{cursor:pointer}
 .ce-blank{height:86px;display:grid;place-items:center;background:#1a0d0a;border:2px dashed #E0542B;color:#E0542B;font:800 28px "Saira Condensed",sans-serif}
 .cards-entry:hover .ce-fan img,.cards-entry:hover .ce-blank{transform:rotate(calc((var(--i) - 1)*14deg)) translateY(-6px)}
 .cd-wrap{max-width:900px;padding-block:18px 40px}
-.cd-head{display:flex;justify-content:space-between;align-items:flex-end;gap:12px}
+.cd-head{display:block}
 .cd-kick{color:var(--mute);font-size:13px;font-weight:700}
 .cd-head h2{font-size:clamp(32px,8vw,48px);margin:0;line-height:1}
 .cd-coins{text-align:right}.cd-coins span{display:block;color:var(--mute);font-size:12px;font-weight:700}
@@ -765,7 +765,8 @@ tr.tap{cursor:pointer}
 .cd-slot.miss span{font-size:12px;font-weight:700;color:var(--mute)}
 .pc{position:relative;container-type:inline-size;transform:perspective(900px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transition:transform .18s ease-out}
 .pc img{display:block;width:100%;height:auto;user-select:none}
-.pc-name{position:absolute;left:12%;right:12%;top:84.6%;height:6.4%;display:grid;place-items:center;font-size:6.6cqw;line-height:1;text-transform:uppercase;color:#fff;text-shadow:0 1px 0 #000,0 0 6px rgba(0,0,0,.7);white-space:nowrap;overflow:hidden;letter-spacing:.01em}
+.pc-name{position:absolute;left:13%;right:13%;top:81%;height:6%;display:grid;place-items:center;font-size:var(--fs,6.6cqw);line-height:1;text-transform:uppercase;color:#fff;text-shadow:0 1px 0 #000,0 0 6px rgba(0,0,0,.7);white-space:nowrap;overflow:hidden;letter-spacing:.01em}
+.pc[data-t=static] .pc-name{top:80.2%;left:14%;right:14%}
 .pc[data-t=chrome] .pc-name{color:#1B2226;text-shadow:0 1px 0 rgba(255,255,255,.6)}
 .pc[data-t=holo] .pc-name{color:#1B1530;text-shadow:0 1px 0 rgba(255,255,255,.6)}
 .pc-shine{position:absolute;inset:0;pointer-events:none;-webkit-mask:var(--m) center/100% 100% no-repeat;mask:var(--m) center/100% 100% no-repeat;background:radial-gradient(circle at var(--mx,30%) var(--my,20%),rgba(255,255,255,.45),transparent 45%);mix-blend-mode:overlay}
@@ -803,8 +804,8 @@ tr.tap{cursor:pointer}
 @keyframes flash{30%{opacity:.7}}
 @keyframes zflash{10%{opacity:.9;background:#E7D6FF}25%{opacity:0}40%{opacity:.7;background:var(--tc)}}
 .po-over.zap .po-stage{animation:shake .5s}
-.po-card{position:absolute;inset:0;transform-style:preserve-3d;transform:translateY(25%) scale(.7);visibility:hidden;transition:transform .6s cubic-bezier(.2,1.2,.3,1);z-index:1}
-.po-over.up .po-card{transform:translateY(0) scale(1);visibility:visible;z-index:3}
+.po-card{position:absolute;inset:0;transform-style:preserve-3d;transform:translateY(25%) scale(.7);opacity:0;transition:transform .6s cubic-bezier(.2,1.2,.3,1),opacity .3s;z-index:1}
+.po-over.up .po-card{transform:translateY(0) scale(1);opacity:1;z-index:3}
 .po-over.flip .po-card{transform:rotateY(180deg) scale(1.04);transition:transform .7s cubic-bezier(.3,1.4,.4,1)}
 .po-back,.po-front{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden}
 .po-front{transform:rotateY(180deg)}
@@ -828,9 +829,89 @@ tr.tap{cursor:pointer}
 .hol-coins{display:inline-block;margin-top:10px;padding:4px 12px;background:var(--yel);color:#231a00;font-weight:800;clip-path:polygon(6px 0,100% 0,calc(100% - 6px) 100%,0 100%)}
 .hol-coins button{background:none;border:0;padding:0 0 0 8px;font:inherit;color:#231a00;text-decoration:underline;cursor:pointer}
 @media(max-width:520px){.cd-shop{grid-template-columns:88px minmax(0,1fr);gap:14px;padding:14px}.pack.mini{width:84px}.pack.mini .pk-body b{font-size:14px}.cd-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}}
+
+.coinchip{margin-left:auto;margin-right:10px;display:inline-flex;align-items:center;gap:7px;padding:5px 12px 5px 8px;background:var(--surf2);border:1px solid var(--line);clip-path:polygon(6px 0,100% 0,calc(100% - 6px) 100%,0 100%)}
+.coinchip b{font:800 19px "Saira Condensed",sans-serif;font-style:italic;color:var(--yel);font-variant-numeric:tabular-nums}
+.coinchip.bump{animation:bump .45s}
+.coin{display:inline-block;width:15px;height:15px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#FFF1A8,var(--yel) 45%,#B8860B);box-shadow:inset 0 0 0 2px #C9971A;vertical-align:-2px}
+.pk-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.pk-buy{display:grid;justify-items:center;gap:2px;padding:10px 4px;background:var(--surf2);border:1px solid var(--line);color:var(--ink);cursor:pointer;clip-path:polygon(8px 0,100% 0,calc(100% - 8px) 100%,0 100%);transition:transform .15s,background .2s}
+.pk-buy:not(:disabled):hover{background:color-mix(in srgb,var(--ball) 25%,var(--surf2));transform:translateY(-2px)}
+.pk-buy:not(:disabled):active{transform:scale(.96)}
+.pk-buy span{font-size:20px;line-height:1}
+.pk-buy b{display:flex;align-items:center;gap:5px;font-size:15px;color:var(--yel)}
+.pk-buy em{font-style:normal;font-size:11px;font-weight:700;color:var(--win)}
+.pk-buy:disabled{opacity:.4;cursor:default}
+.cd-foot{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;margin-top:10px;font-size:13px;color:var(--mute)}
+.cd-foot .ghost{padding-left:0}
+.cd-slot{position:relative}
+.cd-dup{position:absolute;top:2%;right:2%;padding:2px 8px;background:var(--yel);color:#231a00;font:800 15px "Saira Condensed",sans-serif;clip-path:polygon(5px 0,100% 0,calc(100% - 5px) 100%,0 100%)}
+.pk-k{margin-top:6px;padding:2px 10px;background:#4A0F07;color:var(--yel)!important;font-size:16px!important}
+.po-dots{display:flex;justify-content:center;gap:6px;min-height:8px;margin-bottom:10px}
+.po-dots i{width:22px;height:5px;background:var(--surf2);transition:background .3s}.po-dots i.seen{background:var(--mute)}.po-dots i.cur{background:var(--tc)}
+.po-tags{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin-top:8px}.po-tags .po-tag{margin:0}
+.po-tag.sell{border:0;background:var(--yel);color:#231a00;cursor:pointer;font:inherit;font-size:13px;font-weight:800}.po-tag.sell:disabled{opacity:.6}
+.po-over.swap .po-card{transform:translateX(-150%) rotate(-14deg) rotateY(180deg);transition:transform .36s ease-in}
+.po-over.enter .po-card{animation:pcin .38s cubic-bezier(.2,1,.3,1) both}
+@keyframes pcin{from{transform:translateX(140%) rotate(12deg)}to{transform:none}}
+.payout{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:14px;align-items:center;margin:16px 0 4px;padding:14px 16px;background:linear-gradient(115deg,#2A2208 0 78%,var(--yel) 78% 80%,#2A2208 80%);border:1px solid #5a4a12}
+.payout .coin{width:30px;height:30px;box-shadow:inset 0 0 0 3px #C9971A}
+.payout b{display:block;font:800 30px "Saira Condensed",sans-serif;font-style:italic;color:var(--yel);line-height:1}
+.payout span{font-size:13px;color:#E8DDB8}
+.payout.fresh .coin{animation:coinspin 1s ease-out}
+@keyframes coinspin{from{transform:rotateY(0) scale(.4)}60%{transform:rotateY(540deg) scale(1.2)}to{transform:rotateY(720deg) scale(1)}}
+.hol-trio{display:grid;gap:10px;margin-top:14px}
+.hol-trio .hl-card{cursor:pointer;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px;padding:12px 14px 12px 20px;transition:border-color .25s,background .25s,transform .15s}
+.hol-trio .hl-card:hover{background:var(--surf2)}
+.hol-trio .hl-card:active{transform:scale(.98)}
+.hol-trio .hl-card:focus-visible{outline:2px solid var(--ball);outline-offset:2px}
+.hol-trio .hl-name{font-size:clamp(22px,5.5vw,30px)}
+.hol-trio .hl-top .badge,.hol-trio .hl-top svg{transform:scale(.85)}
+.hol-trio .hl-val{flex-direction:column;align-items:flex-end;gap:0}
+.hol-trio .hl-num{font-size:clamp(40px,10vw,56px);text-align:right}
+.hol-trio .hl-val span{font-size:11px}
+.hol-trio .hl-scout{grid-column:1/-1}
+.hol-trio .hl-card:nth-child(1){animation:dealin .5s both}.hol-trio .hl-card:nth-child(2){animation:dealin .5s .08s both}.hol-trio .hl-card:nth-child(3){animation:dealin .5s .16s both}
+.hol-trio.enter .hl-card:nth-child(1){animation:dealin .5s both}
+.hol-trio.slide .hl-card{animation:out .42s ease-in forwards!important}
+.hol-trio.slide .hl-card:nth-child(2){animation-delay:.06s!important}.hol-trio.slide .hl-card:nth-child(3){animation-delay:.12s!important}
+.hl-rank{position:absolute;right:8px;top:6px;font-size:0;width:34px;height:34px;display:grid;place-items:center;background:var(--ball);color:var(--bg);clip-path:polygon(6px 0,100% 0,calc(100% - 6px) 100%,0 100%);opacity:0;transform:scale(.4);transition:transform .25s cubic-bezier(.3,1.6,.5,1),opacity .2s}
+.hl-card.picked{border-color:var(--ball);background:color-mix(in srgb,var(--ball) 10%,var(--surf))}
+.hl-card.picked .hl-rank,.hl-card.shown .hl-rank{font-size:22px;opacity:1;transform:none}
+.hol-trio.most .hl-card.picked .hl-rank{font-size:0;opacity:0}
+.hol-trio.most .hl-card.shown .hl-rank{font-size:22px;opacity:1}
+.hl-card.shown .hl-rank{background:var(--yel)}
+.hl-card.good .hl-rank{background:var(--win)}.hl-card.bad .hl-rank{background:var(--loss)}
+.hol-trio .hl-card .hl-rank{right:10px;top:8px;width:28px;height:28px}
+.hol-trio .hol-pop{right:auto;left:52%;top:4px}
+.hol-trio .hl-val{padding-top:22px}
+.hol-tag{display:inline-block;padding:1px 10px;margin-right:6px;background:var(--pur);color:#fff;font-size:15px;clip-path:polygon(5px 0,100% 0,calc(100% - 5px) 100%,0 100%)}
+.hl-scout{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:13px;color:var(--mute);padding-top:8px;border-top:1px dashed var(--line)}
+.hl-scout b{color:var(--ball);font-variant-numeric:tabular-nums}
+.hl-scout.in{animation:in .4s}
+.hol-life{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.hol-life button{display:grid;justify-items:start;gap:0;text-align:left;padding:8px 14px;background:transparent;border:1px solid var(--line);color:var(--ink);cursor:pointer;clip-path:polygon(8px 0,100% 0,calc(100% - 8px) 100%,0 100%);transition:background .2s,opacity .2s}
+.hol-life button:hover:not(:disabled){background:var(--surf)}
+.hol-life b{font-size:18px;color:var(--ball);text-transform:uppercase;line-height:1.1}
+.hol-life span{font-size:12px;color:var(--mute)}
+.hol-life button:disabled{opacity:.35;cursor:default}
+.hol-st b small{font-size:18px;color:var(--mute)}
+.hol-dmarks{display:flex;justify-content:center;gap:5px;margin:12px 0 2px}
+.hol-dmarks i{width:22px;height:8px;background:var(--surf2);clip-path:polygon(3px 0,100% 0,calc(100% - 3px) 100%,0 100%);transition:background .3s}
+.hol-dmarks i.cur{background:var(--mute)}.hol-dmarks i.y{background:var(--win)}.hol-dmarks i.n{background:var(--loss)}
+.hol-dmarks.big{margin:12px 0}.hol-dmarks.big i{width:24px;height:24px;animation:slam .4s cubic-bezier(.2,1.4,.3,1) both}
+.hol-ov-n small{font-size:.4em;color:var(--mute)}
+.daily-entry{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:14px;align-items:center;width:100%;margin-top:10px;padding:12px 16px;text-align:left;background:var(--surf);border:1px solid var(--line);color:var(--ink);cursor:pointer;clip-path:polygon(0 0,100% 0,calc(100% - 12px) 100%,0 100%);transition:background .2s,transform .15s}
+.daily-entry:hover{background:var(--surf2)}.daily-entry:active{transform:scale(.98)}
+.de-cal{display:grid;justify-items:center;width:48px;padding:4px 0 3px;background:#fff;color:var(--bg);line-height:1;border-top:6px solid var(--loss)}
+.de-cal b{font-size:24px}.de-cal span{font-size:10px;font-weight:800;text-transform:uppercase}
+.de-t{display:grid;min-width:0}.de-t b{font-size:22px;line-height:1.05}.de-t span{font-size:13px;color:var(--mute)}
+.de-go{padding:4px 14px;background:var(--ball);color:var(--bg);font-size:18px;clip-path:polygon(6px 0,100% 0,calc(100% - 6px) 100%,0 100%)}
+.de-marks{display:grid;grid-template-columns:repeat(5,8px);gap:3px}.de-marks i{width:8px;height:8px;background:var(--surf2)}.de-marks i.y{background:var(--win)}.de-marks i.n{background:var(--loss)}
+@media(min-width:700px){.hol-trio{grid-template-columns:repeat(3,minmax(0,1fr))}.hol-trio .hl-card{grid-template-columns:1fr;align-content:space-between}.hol-trio .hl-top{flex-direction:column;align-items:flex-start}.hol-trio .hl-val{align-items:flex-start}.hol-trio .hl-num{text-align:left}.hol-trio .hl-card .hl-rank{left:auto;right:10px;top:10px;bottom:auto}}
 </style>
 
-<header class="bar"><div class="wrap"><button class="logo disp" id="homeBtn">The <b>Dynasty</b></button><button class="ghost" id="resetBtn" hidden>New game</button></div></header>
+<header class="bar"><div class="wrap"><button class="logo disp" id="homeBtn">The <b>Dynasty</b></button><span class="coinchip" id="coinChip" hidden title="Coins"><i class="coin"></i><b>0</b></span><button class="ghost" id="resetBtn" hidden>New game</button></div></header>
 <main id="app"><div class="loading"><div><div class="disp ld-t">The Dynasty</div><div class="ld-bar"><i id="loadBar"></i></div><p id="loadMsg">Loading every player since 1980…</p></div></div></main>
 <div class="scrim" id="scrim"></div>
 <div class="sheet" id="sheet"><div class="grab"></div><div id="sheetBody"></div></div>
@@ -841,7 +922,7 @@ const $=s=>document.querySelector(s);
 const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const app=$('#app');
 const SAVE='dynasty-v1';
-const VERSION='0.46';
+const VERSION='0.47';
 const POS=['PG','SG','SF','PF','C'];
 const NB={PG:['SG'],SG:['PG','SF'],SF:['SG','PF'],PF:['SF','C'],C:['PF']};
 const natPos=p=>p.np||p.pos;
@@ -935,7 +1016,7 @@ function staff(){
 }
 function render(){
   document.body.classList.toggle('hard',!!S&&S.phase!=='home'&&diff()==='hard');
-  $('#resetBtn').hidden=!S||S.phase==='home';
+  $('#resetBtn').hidden=!S||S.phase==='home';coinUI(!S||S.phase==='home');
   if(!S||S.phase==='home')return home();
   if(S.phase==='draft')return draft();
   if(S.phase==='snake')return snake();
@@ -959,6 +1040,7 @@ function home(){
   app.innerHTML=`<div class="screen"><section class="hero">${courtSvg()}<div class="wrap"><h1 class="disp">The Dynasty</h1><p>Spin a franchise and a decade, draft real players from 1980 to today, then see how your team survives 82 games.</p></div></section>
   <div class="wrap">${canResume?`<div style="padding-top:24px"><button class="btn resume" id="resume">Continue ${esc(MODES[saved.mode].name)} ${saved.phase==='season'?`season${saved.season&&saved.season.rec?` · ${saved.season.rec[0].w}–${saved.season.rec[0].l}`:''}`:'draft'}</button></div>`:''}
   <button class="hol-entry" id="holBtn"><span class="he-ic disp">▲▼</span><div><h3 class="disp">Higher or Lower</h3><p>Two player seasons, one stat. Guess right to keep the streak alive.</p></div><span class="he-best"><span>Best</span><b class="disp">${holBest()}</b><span>${HOL_LV[holLv()].n}</span></span></button>
+  ${dailyEntry()}
   ${cardsEntry()}
   <div class="diffrow"><div><div class="lab">Difficulty</div><div class="hint dfhint"></div></div><div class="seg df"><button data-df="easy">Easy</button><button data-df="medium">Medium</button><button data-df="hard">Hard</button></div></div>
   <div class="modes">
@@ -982,7 +1064,7 @@ function home(){
     if(m==='twelve'&&cfg.dt==='snake'){S.phase='snake';S.sn={ord:shuffle([...Array(30).keys()]),pick:0,r:[...Array(30)].map(()=>Array(12).fill(null)),log:[]}}
     save();render();scrollTo(0,0)});
   $('#howBtn').onclick=()=>guide();if(!seen('guide'))setTimeout(()=>guide(),250);
-  $('#holBtn').onclick=()=>holStart();$('#cardsBtn').onclick=()=>cardsOpen();
+  $('#holBtn').onclick=()=>holStart();$('#dailyBtn').onclick=()=>dailyStart();$('#cardsBtn').onclick=()=>cardsOpen();
   const r=$('#resume');if(r)r.onclick=()=>{S=saved;render()};
 }
 
@@ -1407,7 +1489,7 @@ function season(){
   const left=82-se.day;const over=left===0;
   if(over&&cfgOf().po&&!se.po){startPlayoffs();stab='po'}
   if(over&&!se.awSeen&&awards())return ceremony();
-  const po=over&&se.po;
+  const po=over&&se.po;const pay=seasonPay();
   const next=!over&&se.days[se.day].find(g=>g[0]===0||g[1]===0);
   const nextOpp=next&&(next[0]===0?next[1]:next[0]);
   const lead=rows[0];const gb=((lead.w-me.w)+(me.l-lead.l))/2;
@@ -1425,7 +1507,7 @@ function season(){
 <div class="score"><div class="rec disp">${me.w}<span class="d">–</span>${me.l}</div><div class="scorebits">${over?(po&&po.champ==null?`<b>${ROUNDS[po.round]}</b><br>`:'<b>Season over.</b><br>'):''}<b>${rank}${['th','st','nd','rd'][rank%10>3||[11,12,13].includes(rank%100)?0:rank%10]}</b> of 30 · ${gb<=0?'<b>league best</b>':`${gb} back`}<br>${S.coach?`${esc(S.coach)} · ${esc((STYLES.find(x=>x.k===S.style)||STYLES[0]).n)}<br>`:''}${se.day?`Point diff ${((me.pf-me.pa)/se.day>=0?'+':'')}${((me.pf-me.pa)/se.day).toFixed(1)}`:'82 games to play'}</div></div>
    <div class="prog"><i style="width:${se.day/82*100}%"></i></div>
    <div class="ctl">${po&&po.champ==null?`<button class="btn" data-p="g">Next game</button><button class="btn sec" data-p="r">Sim round</button><button class="btn sec" data-p="a">Sim to the title</button>`:over?`<button class="btn" id="runback">Run it back</button><button class="btn sec" id="again">New draft</button>`:`<button class="btn" data-k="1">Next game</button><button class="btn sec" data-k="4">Sim week</button><button class="btn sec" data-k="82">${cfgOf().po?'Sim to playoffs':'Sim to end'}</button>`}</div>
-   <div class="tabpane" style="margin-top:22px">${body}</div>
+   ${pay?payHtml(pay):''}<div class="tabpane" style="margin-top:22px">${body}</div>
   </div>
   <nav class="tabbar"><div>${tabs.map(([k,l])=>`<button data-tab="${k}" class="${stab===k?'on':''}">${l}</button>`).join('')}</div></nav>`;
   app.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>simDays(+b.dataset.k));
@@ -1436,6 +1518,7 @@ function season(){
   app.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{stab=b.dataset.tab;season();scrollTo({top:0})});
   app.querySelectorAll('[data-cat]').forEach(b=>b.onclick=()=>{statCat=b.dataset.cat;season()});
   const rp=$('#replay');if(rp)rp.onclick=()=>ceremony();
+  const pk=$('#payPacks');if(pk)pk.onclick=()=>cardsOpen();if(se.payFresh){se.payFresh=0;save()}
   const mb=$('#mins');if(mb)mb.onclick=openMinutes;
   const q=$('#plq');if(q)q.oninput=()=>{const v=q.value.trim().toLowerCase();if(v.length<2){$('#plr').innerHTML='';return}
     const hits=[];se.teams.forEach((t,ti)=>t.rot.forEach(r=>{if(r.id!=='bench'&&byId[r.id].n.toLowerCase().includes(v))hits.push({id:r.id,ti})}));
@@ -1443,6 +1526,19 @@ function season(){
   if(stab==='hl')highlights();
   if(po){const r=pendingSeries();if(r!=null)seriesScreen(r)}
 }
+/* season coins */
+function seasonPay(){
+  const se=S.season;if(se.paid)return se.paid;if(82-se.day!==0)return null;
+  const po=se.po;if(cfgOf().po){if(!po)return null;if(po.champ==null&&!myStatus().out)return null}
+  const L=[],add=(n,v)=>{if(v)L.push([n,v])};
+  add('Wins',se.rec[0].w*2);
+  if(po&&po.rounds[0].some(sr=>sr.a===0||sr.b===0)){add('Playoffs',25);
+    for(let r=0;r<po.rounds.length;r++){const m=mySeries(r);if(m&&m.won)add(r===ROUNDS.length-1?'Title':ROUNDS[r]+' win',r===ROUNDS.length-1?150:40)}}
+  const aw=awards();if(aw){if(aw.mvp&&aw.mvp.tm===0)add('MVP',25);if(aw.dpoy&&aw.dpoy.tm===0)add('Defensive Player',10);if(aw.six&&aw.six.tm===0)add('Sixth Man',10);if(aw.coy&&aw.coy.i===0)add('Coach of the Year',10)}
+  const mult=(S.cfg&&S.cfg.diff)==='hard'?1.5:1,total=Math.round(L.reduce((a,x)=>a+x[1],0)*mult);
+  se.paid={total,L,mult};se.payFresh=1;cdAdd(total);save();return se.paid;
+}
+function payHtml(p){return `<div class="payout${S.season.payFresh?' fresh':''}"><i class="coin"></i><div><b>+${p.total} coins</b><span>${p.L.map(([n,v])=>`${esc(n)} ${v}`).join(' · ')}${p.mult>1?' · Hard ×1.5':''}</span></div>${CD.coins>=PACKS[0].cost?'<button class="btn sec" id="payPacks">Open packs</button>':''}</div>`}
 /* playoff series result screen */
 function mySeries(r){const sr=S.season.po.rounds[r]&&S.season.po.rounds[r].find(x=>x.a===0||x.b===0);if(!sr)return null;const k=need();const me=sr.a===0;const mw=me?sr.wa:sr.wb,ow=me?sr.wb:sr.wa;return {sr,mw,ow,opp:me?sr.b:sr.a,done:mw>=k||ow>=k,won:mw>=k}}
 function pendingSeries(){const se=S.season,po=se.po;se.srSeen=se.srSeen||[];let last=null;
@@ -1753,86 +1849,147 @@ function openPlayer(id){
 }
 document.addEventListener('click',e=>{const r=e.target.closest('[data-pl]');if(!r||!S||!S.season)return;e.stopPropagation();openPlayer(r.dataset.pl)},true);
 /* ---------- Higher or Lower ---------- */
-const HOL_CATS=[[0,'Points','points per game'],[1,'Rebounds','rebounds per game'],[2,'Assists','assists per game'],[3,'Steals','steals per game'],[4,'Blocks','blocks per game']];
+const HOL_CATS=[[0,'Points','points per game','pts'],[1,'Rebounds','rebounds per game','reb'],[2,'Assists','assists per game','ast'],[3,'Steals','steals per game','stl'],[4,'Blocks','blocks per game','blk']];
 let HOLPOOL=null,H=null;
-const HOL_LV={easy:{n:'Easy',start:.75,step:.03,floor:.3},medium:{n:'Medium',start:.5,step:.025,floor:.12},hard:{n:'Hard',start:.3,step:.02,floor:.04}};
+const HOL_LV={easy:{n:'Easy',start:.75,step:.03,floor:.3,coin:3},medium:{n:'Medium',start:.5,step:.025,floor:.12,coin:5},hard:{n:'Hard',start:.3,step:.02,floor:.04,coin:8}};
+const DAILY_N=10,DAILY_COIN=5;
 function holLv(){try{const v=localStorage.getItem('dynasty-hol-lv');return HOL_LV[v]?v:'medium'}catch(e){return 'medium'}}
 function holBest(lv){lv=lv||holLv();try{const o=localStorage.getItem('dynasty-hol-best');if(o!==null){if(!localStorage.getItem('dynasty-hol-best-medium'))localStorage.setItem('dynasty-hol-best-medium',o);localStorage.removeItem('dynasty-hol-best')}return +localStorage.getItem('dynasty-hol-best-'+lv)||0}catch(e){return 0}}
-function holLvRow(dis){const lv=H?H.lv:holLv();return `<div class="seg hol-lv${dis?' off':''}" role="radiogroup" aria-label="Higher or Lower difficulty">${Object.entries(HOL_LV).map(([k,v])=>`<button role="radio" aria-checked="${k===lv}" class="${k===lv?'on':''}" data-lv="${k}"${dis?' disabled':''}>${v.n}</button>`).join('')}</div>`}
+function holLvRow(dis){const lv=H&&!H.daily?H.lv:holLv();return `<div class="seg hol-lv${dis?' off':''}" role="radiogroup" aria-label="Higher or Lower difficulty">${Object.entries(HOL_LV).map(([k,v])=>`<button role="radio" aria-checked="${k===lv}" class="${k===lv?'on':''}" data-lv="${k}"${dis?' disabled':''}>${v.n}</button>`).join('')}</div>`}
 function holPool(){if(!HOLPOOL)HOLPOOL=Object.values(byId).filter(p=>p.id!=='bench'&&p.mp>=1500&&p.ovr>=72);return HOLPOOL}
-function holTarget(){const L=HOL_LV[H.lv];return Math.max(L.floor,L.start-H.streak*L.step)}
+function holTarget(){if(H.daily)return Math.max(.14,.55-H.round*.045);const L=HOL_LV[H.lv];return Math.max(L.floor,L.start-H.streak*L.step)}
+const holGap=(x,y)=>Math.abs(x-y)/Math.max(x,y,.3);
 function holDeal(){
-  const pool=holPool(),t=holTarget(),lo=t*.75,hi=Math.min(1,t*1.35+.05);
-  const gap=(x,y)=>Math.abs(x-y)/Math.max(x,y,.3);
-  let best=null,bd=1e9;
+  const R=H.rng||rnd,pool=holPool(),t=holTarget(),pick=()=>pool[Math.floor(R()*pool.length)];
+  H.scout=false;
+  const trio=!H.daily&&H.lv==='hard'&&H.streak>=2&&R()<.35;
+  if(trio){
+    const lo=Math.max(t*.9,.08);let best=null,bd=1e9;
+    for(let k=0;k<2500;k++){const ps=[pick(),pick(),pick()],cat=Math.floor(R()*5);
+      if(new Set(ps.map(p=>p.n)).size<3||ps.some(p=>H.used.has(p.id)))continue;
+      const v=ps.map(p=>p.s[cat]).sort((a,b)=>b-a);if(v[0]-v[1]<.2||v[1]-v[2]<.2)continue;
+      const d=Math.max(0,lo-holGap(v[0],v[1]))+Math.max(0,lo-holGap(v[1],v[2]));if(d<bd){bd=d;best=[ps,cat]}if(d===0)break}
+    if(best){[H.trio,H.cat]=best;H.kind=R()<.5?'most':'rank';H.order=[];H.trio.forEach(p=>H.used.add(p.id));return}
+  }
+  H.kind='pair';
+  const lo=t*.75,hi=Math.min(1,t*1.35+.05);let best=null,bd=1e9;
   for(let k=0;k<1500;k++){
-    const a=pool[Math.floor(rnd()*pool.length)],b=pool[Math.floor(rnd()*pool.length)],cat=Math.floor(rnd()*5);
+    const a=pick(),b=pick(),cat=Math.floor(R()*5);
     if(a.n===b.n||H.used.has(a.id)||H.used.has(b.id))continue;
     const va=a.s[cat],vb=b.s[cat];if(Math.abs(va-vb)<.1)continue;
-    const g=gap(va,vb);if(g>=lo&&g<=hi){best=[a,b,cat];break}
+    const g=holGap(va,vb);if(g>=lo&&g<=hi){best=[a,b,cat];break}
     const d=g<lo?lo-g:g-hi;if(d<bd){bd=d;best=[a,b,cat]}
   }
   if(!best){H.used.clear();return holDeal()}
   [H.a,H.b,H.cat]=best;H.used.add(H.a.id);H.used.add(H.b.id);
 }
-window.holDbg=(lv,st)=>{H.lv=lv;H.streak=st;holDeal();return [H.a.s[H.cat],H.b.s[H.cat]]};
-window.holState=()=>H&&{lv:H.lv,best:H.best,a:H.a.n,b:H.b.n,cat:H.cat,va:H.a.s[H.cat],vb:H.b.s[H.cat]};
+window.holDbg=(lv,st)=>{H.lv=lv;H.streak=st;holDeal();return H.kind==='pair'?[H.a.s[H.cat],H.b.s[H.cat]]:H.trio.map(p=>p.s[H.cat])};
+window.holState=()=>H&&{lv:H.lv,kind:H.kind,daily:!!H.daily,round:H.round,best:H.best,a:H.a&&H.a.n,b:H.b&&H.b.n,cat:H.cat,va:H.a&&H.a.s[H.cat],vb:H.b&&H.b.s[H.cat],trio:H.kind!=='pair'&&H.trio?H.trio.map(p=>p.s[H.cat]):null};
 function holStart(lv){
   if(lv)try{localStorage.setItem('dynasty-hol-lv',lv)}catch(e){}
   lv=lv||holLv();
-  H={streak:0,used:new Set(),lv,busy:false,best:holBest(lv)};holDeal();
-  document.body.classList.remove('hard');
+  H={streak:0,used:new Set(),lv,busy:false,best:holBest(lv),life:{skip:1,scout:1}};holDeal();
+  document.body.classList.remove('hard');coinUI(false);scrollTo(0,0);
   holRender(true);
 }
-function holCard(p,cat,hidden,cls){
+/* daily challenge: same ten matchups for everyone, seeded by the date */
+function dayKey(){const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`}
+function dayLabel(){return new Date().toLocaleDateString('en-US',{month:'short',day:'numeric'})}
+function seeded(str){let h=1779033703^str.length;for(let i=0;i<str.length;i++){h=Math.imul(h^str.charCodeAt(i),3432918353);h=h<<13|h>>>19}
+  let a=h>>>0;return ()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function dailyRec(){try{const r=JSON.parse(localStorage.getItem('dynasty-daily'));return r&&r.date===dayKey()?r:null}catch(e){return null}}
+function dailyEntry(){const r=dailyRec();
+  return `<button class="daily-entry" id="dailyBtn"><span class="de-cal"><b class="disp">${new Date().getDate()}</b><span>${new Date().toLocaleDateString('en-US',{month:'short'})}</span></span><span class="de-t"><b class="disp">Daily challenge</b><span>${r?`Done today · ${r.score}/${DAILY_N} · tap to share`:`${DAILY_N} matchups, the same for everyone today`}</span></span>${r?`<span class="de-marks">${r.marks.map(m=>`<i class="${m?'y':'n'}"></i>`).join('')}</span>`:'<span class="de-go disp">Play</span>'}</button>`}
+function dailyStart(){
+  const r=dailyRec();if(r)return dailyOver(r,false);
+  H={daily:true,round:0,score:0,marks:[],streak:0,used:new Set(),lv:'medium',busy:false,best:0,life:{},rng:seeded('dynasty-'+dayKey())};holDeal();
+  document.body.classList.remove('hard');coinUI(false);scrollTo(0,0);holRender(true);
+}
+function holCard(p,cat,hidden,cls,extra=''){
   const col=teamCol(p.t,p.y),full=DB.teams[p.y+'-'+p.t]||p.t,v=p.s[cat];
-  return `<div class="hl-card ${cls}" style="--ta:${col.a};--tb:${col.b}"><div class="hl-stripe"></div>
+  const sc=hidden&&H.scout?`<div class="hl-scout">${HOL_CATS.filter(c=>c[0]!==cat).map(c=>`<span><b>${p.s[c[0]].toFixed(1)}</b> ${c[3]}</span>`).join('')}</div>`:'';
+  return `<div class="hl-card ${cls}" ${extra} style="--ta:${col.a};--tb:${col.b}"><div class="hl-stripe"></div>
    <div class="hl-top">${badge(p.t,col,true)}<div class="hl-id"><div class="hl-team">${esc(full)} · ${p.y-1}–${String(p.y).slice(2)}</div><div class="hl-name disp">${esc(p.n)}</div><div class="hl-pos">${esc(natPos(p).join('/'))} · age ${p.age}</div></div></div>
-   <div class="hl-val">${hidden?`<b class="disp hl-num q" data-v="${v}">?</b>`:`<b class="disp hl-num">${v.toFixed(1)}</b>`}<span>${HOL_CATS[cat][2]}</span></div></div>`;
+   <div class="hl-val">${hidden?`<b class="disp hl-num q" data-v="${v}">?</b>`:`<b class="disp hl-num">${v.toFixed(1)}</b>`}<span>${HOL_CATS[cat][2]}</span></div>${sc}<span class="hl-rank disp"></span></div>`;
 }
 function holRender(first){
-  const c=HOL_CATS[H.cat];
-  app.innerHTML=`<div class="hol ${first?'hol-in':''}"><div class="wrap hol-wrap">
-   <div class="hol-hud"><div class="hol-st"><span>Streak</span><b class="disp" id="holStreak">${H.streak}</b></div><div class="hol-cat disp" id="holCat">${[...c[1]].map((ch,i)=>`<span style="animation-delay:${i*35}ms">${esc(ch)}</span>`).join('')}</div><div class="hol-st r"><span>Best</span><b class="disp" id="holBestN">${Math.max(H.best,H.streak)}</b></div></div>
-   ${holLvRow(H.streak>0)}
-   <div class="hol-stage" id="holStage">
-    ${holCard(H.a,H.cat,false,'hl-a')}
-    <div class="hol-vs disp">VS</div>
-    ${holCard(H.b,H.cat,true,'hl-b')}
-   </div>
-   <p class="hol-q">Did <b>${esc(H.b.n)}</b> average more or fewer ${c[1].toLowerCase()} than <b>${esc(H.a.n.split(' ').slice(-1)[0])}</b>?</p>
-   <div class="hol-btns"><button class="hol-btn up" data-g="1"><span class="disp">▲ Higher</span></button><button class="hol-btn dn" data-g="-1"><span class="disp">▼ Lower</span></button></div>
+  const c=HOL_CATS[H.cat],D=H.daily,cat=c[1].toLowerCase();
+  const stage=H.kind==='pair'?`<div class="hol-stage" id="holStage">${holCard(H.a,H.cat,false,'hl-a')}<div class="hol-vs disp">VS</div>${holCard(H.b,H.cat,true,'hl-b')}</div>`
+    :`<div class="hol-trio ${H.kind}" id="holStage">${H.trio.map((p,i)=>holCard(p,H.cat,true,'hl-t',`data-i="${i}" role="button" tabindex="0"`)).join('')}</div>`;
+  const q=H.kind==='pair'?`Did <b>${esc(H.b.n)}</b> average more or fewer ${cat} than <b>${esc(H.a.n.split(' ').slice(-1)[0])}</b>?`
+    :H.kind==='most'?`<span class="hol-tag disp">Three-way</span> Who averaged the most ${cat}? Tap a player.`:`<span class="hol-tag disp">Rank them</span> Tap from most to fewest ${cat}.`;
+  app.innerHTML=`<div class="hol ${first?'hol-in':''}${D?' daily':''}"><div class="wrap hol-wrap">
+   <div class="hol-hud"><div class="hol-st"><span>${D?'Round':'Streak'}</span><b class="disp" id="holStreak">${D?`${H.round+1}<small>/${DAILY_N}</small>`:H.streak}</b></div><div class="hol-cat disp" id="holCat">${[...c[1]].map((ch,i)=>`<span style="animation-delay:${i*35}ms">${esc(ch)}</span>`).join('')}</div><div class="hol-st r"><span>${D?'Score':'Best'}</span><b class="disp" id="holBestN">${D?H.score:Math.max(H.best,H.streak)}</b></div></div>
+   ${D?`<div class="hol-dmarks">${[...Array(DAILY_N)].map((_,i)=>`<i class="${i<H.marks.length?(H.marks[i]?'y':'n'):i===H.round?'cur':''}"></i>`).join('')}</div>`:holLvRow(H.streak>0)}
+   ${stage}
+   <p class="hol-q">${q}</p>
+   ${H.kind==='pair'?`<div class="hol-btns"><button class="hol-btn up" data-g="1"><span class="disp">▲ Higher</span></button><button class="hol-btn dn" data-g="-1"><span class="disp">▼ Lower</span></button></div>`:''}
+   ${D?'':`<div class="hol-life"><button data-l="skip" ${H.life.skip?'':'disabled'}><b class="disp">Skip</b><span>${H.life.skip?'New matchup, keep your streak':'Used'}</span></button><button data-l="scout" ${H.life.scout&&!H.scout?'':'disabled'}><b class="disp">Scout</b><span>${H.life.scout?'See their other stats':'Used'}</span></button></div>`}
   </div></div>`;
   app.querySelectorAll('.hol-btn').forEach(b=>b.onclick=()=>holGuess(+b.dataset.g));
+  app.querySelectorAll('.hl-t').forEach(b=>{b.onclick=()=>holTap(+b.dataset.i);b.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();holTap(+b.dataset.i)}}});
   app.querySelectorAll('.hol-lv button').forEach(b=>b.onclick=()=>{if(H.busy||H.streak>0||b.dataset.lv===H.lv)return;holStart(b.dataset.lv)});
+  app.querySelectorAll('.hol-life button').forEach(b=>b.onclick=()=>holLife(b.dataset.l));
 }
+function holLife(k){
+  if(!H||H.busy||!H.life[k])return;H.life[k]=0;
+  if(k==='scout'){H.scout=true;holRender(false);app.querySelectorAll('.hl-scout').forEach(x=>x.classList.add('in'));return}
+  H.busy=true;$('#holStage').classList.add('slide');
+  setTimeout(()=>{holDeal();H.busy=false;holRender(false);$('#holStage').classList.add('enter')},480);
+}
+function holCount(num,v,dur){return new Promise(res=>{num.classList.remove('q');num.classList.add('rolling');const t0=performance.now();
+  const step=now=>{const k=dur?Math.min(1,(now-t0)/dur):1;num.textContent=(v*(1-Math.pow(1-k,3))).toFixed(1);if(k<1)return requestAnimationFrame(step);num.classList.remove('rolling');res()};requestAnimationFrame(step)})}
+const holDur=()=>matchMedia('(prefers-reduced-motion: reduce)').matches?0:850;
 function holGuess(dir){
-  if(!H||H.busy)return;H.busy=true;
+  if(!H||H.busy||H.kind!=='pair')return;H.busy=true;
   const va=H.a.s[H.cat],vb=H.b.s[H.cat],right=dir>0?vb>va:vb<va;
-  const stage=$('#holStage'),num=stage.querySelector('.hl-b .hl-num'),card=stage.querySelector('.hl-b');
-  app.querySelectorAll('.hol-btn').forEach(b=>{b.disabled=true;if(+b.dataset.g===dir)b.classList.add('chosen')});
-  num.classList.remove('q');num.classList.add('rolling');
-  const t0=performance.now(),dur=matchMedia('(prefers-reduced-motion: reduce)').matches?0:850;
-  const step=now=>{const k=dur?Math.min(1,(now-t0)/dur):1;const e=1-Math.pow(1-k,3);num.textContent=(vb*e).toFixed(1);
-    if(k<1)return requestAnimationFrame(step);
-    num.classList.remove('rolling');card.classList.add(right?'good':'bad');
-    if(right){
-      H.streak++;const s=$('#holStreak');s.textContent=H.streak;s.classList.remove('bump');void s.offsetWidth;s.classList.add('bump');if(H.streak>H.best){const bn=$('#holBestN');bn.textContent=H.streak;bn.classList.remove('bump');void bn.offsetWidth;bn.classList.add('bump')}
-      const pop=document.createElement('div');pop.className='hol-pop disp';pop.textContent='+1';card.appendChild(pop);
-      setTimeout(()=>{stage.classList.add('slide');setTimeout(()=>{holDeal();H.busy=false;holRender(false);$('#holStage').classList.add('enter')},520)},850);
-    }else{
-      app.querySelector('.hol').classList.add('shake');
-      setTimeout(()=>holOver(),900);
-    }};
-  requestAnimationFrame(step);
+  const stage=$('#holStage'),card=stage.querySelector('.hl-b');
+  app.querySelectorAll('.hol-btn,.hol-life button').forEach(b=>{b.disabled=true;if(+b.dataset.g===dir)b.classList.add('chosen')});
+  holCount(card.querySelector('.hl-num'),vb,holDur()).then(()=>{card.classList.add(right?'good':'bad');holResult(right,card)});
 }
+function holTap(i){
+  if(!H||H.busy||H.kind==='pair')return;
+  const cards=[...app.querySelectorAll('.hl-t')];
+  if(H.kind==='rank'){const at=H.order.indexOf(i);if(at>=0){H.order.splice(at)}else H.order.push(i);
+    cards.forEach((c,j)=>{const r=H.order.indexOf(j);c.classList.toggle('picked',r>=0);c.querySelector('.hl-rank').textContent=r>=0?r+1:''});
+    if(H.order.length<3)return}
+  H.busy=true;app.querySelectorAll('.hol-life button').forEach(b=>b.disabled=true);
+  const vals=H.trio.map(p=>p.s[H.cat]),truth=vals.map((v,j)=>j).sort((a,b)=>vals[b]-vals[a]);
+  const right=H.kind==='most'?truth[0]===i:H.order.every((x,j)=>x===truth[j]);
+  if(H.kind==='most')cards[i].classList.add('picked');
+  Promise.all(cards.map((c,j)=>holCount(c.querySelector('.hl-num'),vals[j],holDur()))).then(()=>{
+    cards.forEach((c,j)=>{const r=truth.indexOf(j);c.querySelector('.hl-rank').textContent=r+1;c.classList.add('shown');
+      const mine=H.kind==='most'?j===i:true;if(mine)c.classList.add(H.kind==='most'?(right?'good':'bad'):(H.order[r]===j?'good':'bad'))});
+    holResult(right,cards[H.kind==='most'?i:truth[0]]);
+  });
+}
+function holResult(right,card){
+  if(H.daily){H.marks.push(right);if(right){H.score++;const s=$('#holBestN');s.textContent=H.score;s.classList.add('bump')}
+    if(right){const pop=document.createElement('div');pop.className='hol-pop disp';pop.textContent='+1';card.appendChild(pop)}else app.querySelector('.hol').classList.add('shake');
+    const m=app.querySelectorAll('.hol-dmarks i')[H.round];if(m)m.className=right?'y':'n';
+    setTimeout(()=>{H.round++;if(H.round>=DAILY_N)return dailyFinish();$('#holStage').classList.add('slide');setTimeout(()=>{holDeal();H.busy=false;holRender(false);$('#holStage').classList.add('enter')},480)},1000);
+    return}
+  if(right){
+    H.streak++;const s=$('#holStreak');s.textContent=H.streak;s.classList.remove('bump');void s.offsetWidth;s.classList.add('bump');if(H.streak>H.best){const bn=$('#holBestN');bn.textContent=H.streak;bn.classList.remove('bump');void bn.offsetWidth;bn.classList.add('bump')}
+    const pop=document.createElement('div');pop.className='hol-pop disp';pop.textContent='+1';card.appendChild(pop);
+    setTimeout(()=>{$('#holStage').classList.add('slide');setTimeout(()=>{holDeal();H.busy=false;holRender(false);$('#holStage').classList.add('enter')},520)},H.kind==='pair'?850:1300);
+  }else{
+    app.querySelector('.hol').classList.add('shake');
+    setTimeout(()=>holOver(),H.kind==='pair'?900:1500);
+  }
+}
+function confetti(el){if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;const cv=el.querySelector('canvas'),ctx=cv.getContext('2d');const W=cv.width=innerWidth,Ht=cv.height=innerHeight;const cs=getComputedStyle(document.documentElement);const col=['--ball','--yel','--pur','--win'].map(v=>cs.getPropertyValue(v).trim());
+  const P=[...Array(140)].map(()=>({x:W/2,y:Ht*.35,vx:(Math.random()-.5)*13,vy:-Math.random()*12-3,r:Math.random()*3,vr:(Math.random()-.5)*.3,w:6+Math.random()*7,h:3+Math.random()*4,c:col[Math.floor(Math.random()*col.length)]}));
+  const t0=performance.now();const f=now=>{const t=now-t0;ctx.clearRect(0,0,W,Ht);P.forEach(p=>{p.vy+=.3;p.x+=p.vx;p.y+=p.vy;p.r+=p.vr;ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.r);ctx.globalAlpha=Math.max(0,1-t/3000);ctx.fillStyle=p.c;ctx.fillRect(-p.w/2,-p.h/2,p.w,p.h);ctx.restore()});if(t<3000&&el.isConnected)requestAnimationFrame(f)};requestAnimationFrame(f)}
+function holLast(){const c=HOL_CATS[H.cat];if(H.kind==='pair')return `${esc(H.b.n)} averaged ${H.b.s[H.cat].toFixed(1)} ${c[2]}, ${esc(H.a.n)} ${H.a.s[H.cat].toFixed(1)}.`;
+  return `Most to fewest ${c[1].toLowerCase()}: ${[...H.trio].sort((a,b)=>b.s[H.cat]-a.s[H.cat]).map(p=>`${esc(p.n)} ${p.s[H.cat].toFixed(1)}`).join(', ')}.`}
 function holOver(){
-  const best=holBest(H.lv),nb=H.streak>best;cdLoad();const earned=H.streak+(nb&&H.streak>0?5:0);CD.coins+=earned;cdSave();if(nb)try{localStorage.setItem('dynasty-hol-best-'+H.lv,H.streak)}catch(e){}
+  const best=holBest(H.lv),nb=H.streak>best,earned=H.streak*HOL_LV[H.lv].coin+(nb&&H.streak>0?25:0);cdAdd(earned);if(nb)try{localStorage.setItem('dynasty-hol-best-'+H.lv,H.streak)}catch(e){}
   const line=`I got ${H.streak} in a row on The Dynasty: Higher or Lower (${HOL_LV[H.lv].n}) 🏀${nb?' New best!':''}`;
   const el=document.createElement('div');el.className='hol-over';
-  el.innerHTML=`<canvas class="srx-conf"></canvas><div class="hol-ov-in"><div class="hol-ov-l">${nb?'New best':'Game over'}</div><div class="disp hol-ov-n">${H.streak}</div><div class="hol-ov-s">in a row · ${HOL_LV[H.lv].n}${nb?'':` · best ${best}`}</div>${earned?`<div class="hol-coins">+${earned} coins${nb?' (best bonus)':''}${CD.coins>=PACK_COST?'<button id="holCards">Open packs</button>':''}</div>`:''}
-   <p class="sub" style="margin:10px 0 0">${H.b.n} averaged ${H.b.s[H.cat].toFixed(1)} ${HOL_CATS[H.cat][2]}, ${H.a.n} ${H.a.s[H.cat].toFixed(1)}.</p>
-   ${holLvRow(false)}<p class="sub hol-ov-bl">Best on this level: <b class="hol-ov-best">${Math.max(best,H.streak)}</b></p><div class="hol-ov-b"><button class="btn" id="holAgain">Play again</button><button class="btn sec" id="holCopy">Copy score</button><button class="ghost" id="holHome">Back to menu</button></div></div>`;
+  el.innerHTML=`<canvas class="srx-conf"></canvas><div class="hol-ov-in"><div class="hol-ov-l">${nb?'New best':'Game over'}</div><div class="disp hol-ov-n">${H.streak}</div><div class="hol-ov-s">in a row · ${HOL_LV[H.lv].n}${nb?'':` · best ${best}`}</div>${earned?`<div class="hol-coins"><i class="coin"></i> +${earned} coins${nb?' · best bonus':''}${CD.coins>=PACKS[0].cost?'<button id="holCards">Open packs</button>':''}</div>`:''}
+   <p class="sub" style="margin:10px 0 0">${holLast()}</p>
+   ${holLvRow(false)}<p class="sub hol-ov-bl">Best on this level: <b class="hol-ov-best">${Math.max(best,H.streak)}</b> · ${HOL_LV[H.lv].coin} coins per right answer</p><div class="hol-ov-b"><button class="btn" id="holAgain">Play again</button><button class="btn sec" id="holCopy">Copy score</button><button class="ghost" id="holHome">Back to menu</button></div></div>`;
   document.body.appendChild(el);requestAnimationFrame(()=>el.classList.add('on'));
   const close=()=>{el.classList.remove('on');setTimeout(()=>el.remove(),300)};
   let pick=H.lv;el.querySelectorAll('.hol-lv button').forEach(b=>b.onclick=()=>{pick=b.dataset.lv;el.querySelectorAll('.hol-lv button').forEach(x=>{const on=x===b;x.classList.toggle('on',on);x.setAttribute('aria-checked',on)});el.querySelector('.hol-ov-best').textContent=pick===H.lv?Math.max(best,H.streak):holBest(pick)});
@@ -1840,80 +1997,119 @@ function holOver(){
   const hc=el.querySelector('#holCards');if(hc)hc.onclick=()=>{close();cardsOpen()};
   el.querySelector('#holHome').onclick=()=>{close();H=null;S={phase:'home'};render();S=null};
   el.querySelector('#holCopy').onclick=async e=>{try{await navigator.clipboard.writeText(line);e.target.textContent='Copied'}catch(x){e.target.textContent='Copy failed'}};
-  if(nb&&H.streak>0&&!matchMedia('(prefers-reduced-motion: reduce)').matches){const cv=el.querySelector('canvas'),ctx=cv.getContext('2d');const W=cv.width=innerWidth,Ht=cv.height=innerHeight;const cs=getComputedStyle(document.documentElement);const col=['--ball','--yel','--pur','--win'].map(v=>cs.getPropertyValue(v).trim());
-    const P=[...Array(140)].map(()=>({x:W/2,y:Ht*.35,vx:(Math.random()-.5)*13,vy:-Math.random()*12-3,r:Math.random()*3,vr:(Math.random()-.5)*.3,w:6+Math.random()*7,h:3+Math.random()*4,c:col[Math.floor(Math.random()*col.length)]}));
-    const t0=performance.now();const f=now=>{const t=now-t0;ctx.clearRect(0,0,W,Ht);P.forEach(p=>{p.vy+=.3;p.x+=p.vx;p.y+=p.vy;p.r+=p.vr;ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.r);ctx.globalAlpha=Math.max(0,1-t/3000);ctx.fillStyle=p.c;ctx.fillRect(-p.w/2,-p.h/2,p.w,p.h);ctx.restore()});if(t<3000&&el.isConnected)requestAnimationFrame(f)};requestAnimationFrame(f)}
+  if(nb&&H.streak>0)confetti(el);
 }
-document.addEventListener('keydown',e=>{if(!H||H.busy||!document.querySelector('.hol'))return;if(e.key==='ArrowUp')holGuess(1);if(e.key==='ArrowDown')holGuess(-1)});
+function dailyFinish(){
+  const earned=H.score*DAILY_COIN,r={date:dayKey(),score:H.score,marks:H.marks,coins:earned};
+  try{localStorage.setItem('dynasty-daily',JSON.stringify(r))}catch(e){}cdAdd(earned);dailyOver(r,true);
+}
+function dailyOver(r,fresh){
+  const share=`The Dynasty · Daily ${dayLabel()} · ${r.score}/${DAILY_N}\n${r.marks.map(m=>m?'🟩':'🟥').join('')}`;
+  const el=document.createElement('div');el.className='hol-over';
+  el.innerHTML=`<canvas class="srx-conf"></canvas><div class="hol-ov-in"><div class="hol-ov-l">Daily challenge · ${esc(dayLabel())}</div><div class="disp hol-ov-n">${r.score}<small>/${DAILY_N}</small></div>
+   <div class="hol-dmarks big">${r.marks.map((m,i)=>`<i class="${m?'y':'n'}" style="animation-delay:${fresh?i*90:0}ms"></i>`).join('')}</div>
+   ${fresh&&r.coins?`<div class="hol-coins"><i class="coin"></i> +${r.coins} coins</div>`:''}
+   <p class="sub" style="margin:10px 0 0">${r.score===DAILY_N?'Perfect day.':r.score>=7?'Strong day.':'Everyone gets the same ten.'} A new challenge comes out tomorrow.</p>
+   <div class="hol-ov-b"><button class="btn" id="dCopy">Copy result</button><button class="btn sec" id="dPlay">Play Higher or Lower</button><button class="ghost" id="dHome">Back to menu</button></div></div>`;
+  document.body.appendChild(el);requestAnimationFrame(()=>el.classList.add('on'));
+  const close=()=>{el.classList.remove('on');setTimeout(()=>el.remove(),300)};
+  el.querySelector('#dCopy').onclick=async e=>{try{await navigator.clipboard.writeText(share);e.target.textContent='Copied'}catch(x){e.target.textContent='Copy failed'}};
+  el.querySelector('#dPlay').onclick=()=>{close();holStart()};
+  el.querySelector('#dHome').onclick=()=>{close();H=null;S={phase:'home'};render();S=null};
+  if(fresh&&r.score>=7)confetti(el);
+}
+document.addEventListener('keydown',e=>{if(!H||H.busy||!document.querySelector('.hol'))return;if(H.kind==='pair'){if(e.key==='ArrowUp')holGuess(1);if(e.key==='ArrowDown')holGuess(-1)}else if(['1','2','3'].includes(e.key))holTap(+e.key-1)});
 
-const TIERS={chrome:{n:'Chrome',w:50,c:'#D5DEE0'},holo:{n:'Hologram',w:30,c:'#7FE7FF'},neon:{n:'Neon',w:15,c:'#FF4FB8'},static:{n:'Static',w:5,c:'#B07CFF'}};
+const TIERS={chrome:{n:'Chrome',w:60,sell:25,c:'#D5DEE0',r:0},holo:{n:'Hologram',w:28,sell:50,c:'#7FE7FF',r:1},neon:{n:'Neon',w:10,sell:120,c:'#FF4FB8',r:2},static:{n:'Static',w:2,sell:400,c:'#B07CFF',r:3}};
 const CSETS=[{id:'paint',name:'Hard in the Paint',cards:[['Shaquille O\'Neal','chrome'],['Hakeem Olajuwon','chrome'],['Tim Duncan','holo'],['Giannis Antetokounmpo','holo'],['Zion Williamson','neon'],['Moses Malone','neon'],['Charles Barkley','static']].map(([n,t],i)=>({id:'paint-'+(i+1),n,t}))}];
-const PACK_COST=10,DUP_COINS=3;
+const PACKS=[{k:1,cost:100},{k:3,cost:250},{k:5,cost:375}];
+const SET_BONUS=100;
 let CD=null;
 function cdLoad(){if(CD)return CD;try{CD=JSON.parse(localStorage.getItem('dynasty-cards'))}catch(e){}if(!CD||typeof CD!=='object')CD={};CD.coins=CD.coins|0;CD.own=CD.own||{};if(CD.free===undefined)CD.free=1;CD.done=CD.done||{};return CD}
-function cdSave(){try{localStorage.setItem('dynasty-cards',JSON.stringify(CD))}catch(e){}}
-function cdCount(s){cdLoad();return s.cards.filter(c=>CD.own[c.id]).length}
-function cardFace(c,cls=''){return `<div class="pc ${cls}" data-t="${c.t}"><img src="cards/${c.id}.webp" alt="${esc(c.n)}" draggable="false"><div class="pc-name disp">${esc(c.n)}</div><div class="pc-shine" style="--m:url(cards/${c.id}.webp)"></div></div>`}
+function cdSave(){try{localStorage.setItem('dynasty-cards',JSON.stringify(CD))}catch(e){}coinUI()}
+function cdAdd(n){cdLoad();CD.coins+=n;cdSave()}
+function cdCount(s){cdLoad();return s.cards.filter(c=>CD.own[c.id]>0).length}
+/* coin counter in the top bar */
+let coinShown=false,coinLast=null;
+function coinUI(show){if(show!==undefined)coinShown=show;const el=$('#coinChip');if(!el)return;cdLoad();el.hidden=!coinShown;
+  const b=el.querySelector('b');if(coinLast!==null&&coinLast!==CD.coins&&coinShown){el.classList.remove('bump');void el.offsetWidth;el.classList.add('bump')}b.textContent=CD.coins.toLocaleString('en-US');coinLast=CD.coins}
+function nameFs(n){const L=n.length;return (L<=14?6.6:6.6*14/L).toFixed(2)}
+function cardFace(c,cls=''){return `<div class="pc ${cls}" data-t="${c.t}"><img src="cards/${c.id}.webp" alt="${esc(c.n)}" draggable="false"><div class="pc-name disp" style="--fs:${nameFs(c.n)}cqw">${esc(c.n)}</div><div class="pc-shine" style="--m:url(cards/${c.id}.webp)"></div></div>`}
 function cardsEntry(){cdLoad();const s=CSETS[0],k=cdCount(s);
-  return `<button class="cards-entry" id="cardsBtn"><div class="ce-txt"><h3 class="disp">Card Collection</h3><p>${esc(s.name)} · ${k}/${s.cards.length} · <b>${CD.coins}</b> coins${CD.free?' · <em>free pack waiting</em>':''}</p></div><div class="ce-fan">${s.cards.slice(0,3).map((c,i)=>CD.own[c.id]?`<img src="cards/${c.id}.webp" alt="" style="--i:${i}">`:`<span class="ce-blank" style="--i:${i}">?</span>`).join('')}</div></button>`}
-function cardsOpen(){
-  H=null;cdLoad();const s=CSETS[0],k=cdCount(s),can=CD.free||CD.coins>=PACK_COST;
+  return `<button class="cards-entry" id="cardsBtn"><div class="ce-txt"><h3 class="disp">Card Collection</h3><p>${esc(s.name)} · ${k}/${s.cards.length}${CD.free?' · <em>free pack waiting</em>':''}</p></div><div class="ce-fan">${s.cards.slice(0,3).map((c,i)=>CD.own[c.id]?`<img src="cards/${c.id}.webp" alt="" style="--i:${i}">`:`<span class="ce-blank" style="--i:${i}">?</span>`).join('')}</div></button>`}
+function cardsOpen(keep){
+  if(!keep)scrollTo(0,0);H=null;cdLoad();coinUI(true);const s=CSETS[0],k=cdCount(s);
+  const packBtn=p=>{const save=p.k*PACKS[0].cost-p.cost;return `<button class="pk-buy" data-k="${p.k}" ${CD.coins>=p.cost?'':'disabled'}><span class="disp">${p.k} card${p.k>1?'s':''}</span><b><i class="coin"></i>${p.cost}</b><em>${save?`Save ${save}`:'&nbsp;'}</em></button>`};
   app.innerHTML=`<div class="cards hol-in"><div class="wrap cd-wrap">
-   <div class="cd-head"><div><div class="cd-kick">Set 1</div><h2 class="disp">${esc(s.name)}</h2></div><div class="cd-coins"><span>Coins</span><b class="disp" id="cdCoins">${CD.coins}</b></div></div>
-   <div class="cd-prog"><i style="width:${k/s.cards.length*100}%"></i></div><div class="cd-pl">${k} of ${s.cards.length} collected${k===s.cards.length?' · set complete':''}</div>
+   <div class="cd-head"><div class="cd-kick">Set 1</div><h2 class="disp">${esc(s.name)}</h2></div>
+   <div class="cd-prog"><i style="width:${k/s.cards.length*100}%"></i></div><div class="cd-pl">${k} of ${s.cards.length} collected${k===s.cards.length?' · set complete':` · finish the set for ${SET_BONUS} coins`}</div>
    <div class="cd-shop"><div class="pack mini"><div class="pk-top"></div><div class="pk-body"><span class="disp">The Dynasty</span><b class="disp">Hard in the Paint</b></div></div>
-    <div class="cd-buy"><button class="btn" id="cdOpen" ${can?'':'disabled'}>${CD.free?'Open free pack':`Open pack · ${PACK_COST} coins`}</button>
-    <p class="sub">${can?'One card per pack. Static is the rarest.':`You need ${PACK_COST-CD.coins} more coins. Earn 1 for every right answer in Higher or Lower.`}</p>
-    ${can?'':'<button class="ghost" id="cdPlay">Play Higher or Lower</button>'}
-    <div class="cd-odds">${Object.values(TIERS).map(t=>`<span style="--c:${t.c}">${t.n} ${t.w}%</span>`).join('')}</div></div></div>
-   <div class="cd-grid">${s.cards.map(c=>CD.own[c.id]?`<button class="cd-slot own" data-id="${c.id}">${cardFace(c)}</button>`:`<div class="cd-slot miss" style="--c:${TIERS[c.t].c}"><b class="disp">?</b><span>${TIERS[c.t].n}</span></div>`).join('')}</div>
+    <div class="cd-buy">${CD.free?`<button class="btn" id="cdFree">Open your free pack</button>`:`<div class="pk-row">${PACKS.map(packBtn).join('')}</div>`}
+    <div class="cd-odds">${Object.values(TIERS).map(t=>`<span style="--c:${t.c}">${t.n} ${t.w}%</span>`).join('')}</div>
+    <div class="cd-foot"><button class="ghost" id="cdTry">Try a pack</button><span>Earn coins from seasons and Higher or Lower.</span></div></div></div>
+   <div class="cd-grid">${s.cards.map(c=>{const n=CD.own[c.id]|0;return n?`<button class="cd-slot own" data-id="${c.id}">${cardFace(c)}${n>1?`<span class="cd-dup">×${n}</span>`:''}</button>`:`<div class="cd-slot miss" style="--c:${TIERS[c.t].c}"><b class="disp">?</b><span>${TIERS[c.t].n}</span></div>`}).join('')}</div>
   </div></div>`;
-  $('#cdOpen').onclick=()=>packOpen(s);
-  const pl=$('#cdPlay');if(pl)pl.onclick=()=>holStart();
+  const fr=$('#cdFree');if(fr)fr.onclick=()=>packOpen(s,1,'free');
+  app.querySelectorAll('.pk-buy').forEach(b=>b.onclick=()=>packOpen(s,+b.dataset.k,'buy'));
+  $('#cdTry').onclick=()=>packOpen(s,1,'try');
   app.querySelectorAll('.cd-slot.own').forEach(b=>b.onclick=()=>cardView(s.cards.find(c=>c.id===b.dataset.id)));
 }
-function cardPull(s){const pool=s.cards.flatMap(c=>{const per=TIERS[c.t].w/s.cards.filter(x=>x.t===c.t).length;return [[c,per]]});
-  let r=rnd()*pool.reduce((a,[,w])=>a+w,0);for(const [c,w] of pool){if((r-=w)<=0)return c}return pool[0][0]}
-function tiltOn(el){const card=el.querySelector('.pc');if(!card)return;
-  const mv=e=>{const r=card.getBoundingClientRect(),x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height;
+function cardPull(s){const w=c=>TIERS[c.t].w/s.cards.filter(x=>x.t===c.t).length;const tot=s.cards.reduce((a,c)=>a+w(c),0);
+  let r=Math.random()*tot;for(const c of s.cards){r-=w(c);if(r<=0)return c}return s.cards[0]}
+function tiltOn(el){const mv=e=>{const card=el.querySelector('.po-front .pc,.cv-in .pc');if(!card)return;const r=card.getBoundingClientRect(),x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height;
     card.style.setProperty('--rx',((.5-y)*18).toFixed(1)+'deg');card.style.setProperty('--ry',((x-.5)*22).toFixed(1)+'deg');card.style.setProperty('--mx',(x*100).toFixed(0)+'%');card.style.setProperty('--my',(y*100).toFixed(0)+'%')};
-  el.addEventListener('pointermove',mv);el.addEventListener('pointerleave',()=>{card.style.setProperty('--rx','0deg');card.style.setProperty('--ry','0deg')})}
+  el.addEventListener('pointermove',mv);el.addEventListener('pointerleave',()=>el.querySelectorAll('.pc').forEach(c=>{c.style.setProperty('--rx','0deg');c.style.setProperty('--ry','0deg')}))}
+function sellOne(c){cdLoad();if((CD.own[c.id]|0)<2)return 0;CD.own[c.id]--;CD.coins+=TIERS[c.t].sell;cdSave();return TIERS[c.t].sell}
 function cardView(c){
   const el=document.createElement('div');el.className='cv-over';
-  el.innerHTML=`<div class="cv-in">${cardFace(c,'big')}<div class="cv-t disp" style="color:${TIERS[c.t].c}">${TIERS[c.t].n}</div><div class="cv-n">${esc(c.n)}</div><button class="ghost" id="cvClose">Close</button></div>`;
-  document.body.appendChild(el);requestAnimationFrame(()=>el.classList.add('on'));tiltOn(el);
-  const close=()=>{el.classList.remove('on');setTimeout(()=>el.remove(),300)};
-  el.onclick=e=>{if(e.target===el||e.target.id==='cvClose')close()};
+  const draw=()=>{const n=CD.own[c.id]|0;el.innerHTML=`<div class="cv-in">${cardFace(c,'big')}<div class="cv-t disp" style="color:${TIERS[c.t].c}">${TIERS[c.t].n}</div><div class="cv-n">${esc(c.n)}${n>1?` · ${n} copies`:''}</div>
+   ${n>1?`<button class="btn sec" id="cvSell">Sell a duplicate · +${TIERS[c.t].sell}</button>`:''}<button class="ghost" id="cvClose">Close</button></div>`;
+   const sb=el.querySelector('#cvSell');if(sb)sb.onclick=()=>{sellOne(c);draw()}};
+  draw();document.body.appendChild(el);requestAnimationFrame(()=>el.classList.add('on'));tiltOn(el);
+  el.onclick=e=>{if(e.target===el||e.target.id==='cvClose'){el.classList.remove('on');setTimeout(()=>el.remove(),300);cardsOpen(1)}};
 }
-function packOpen(s){
-  cdLoad();if(CD.free){CD.free=0}else if(CD.coins>=PACK_COST){CD.coins-=PACK_COST}else return;
-  const c=cardPull(s),dup=!!CD.own[c.id];if(dup)CD.coins+=DUP_COINS;else CD.own[c.id]=1;
-  const full=cdCount(s)===s.cards.length&&!CD.done[s.id];if(full){CD.done[s.id]=1;CD.coins+=25}
-  cdSave();
-  const T=TIERS[c.t],calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const el=document.createElement('div');el.className='po-over';el.style.setProperty('--tc',T.c);
+function packOpen(s,k,how){
+  cdLoad();const P=PACKS.find(p=>p.k===k);
+  if(how==='free'){if(!CD.free)return;CD.free=0}else if(how==='buy'){if(CD.coins<P.cost)return;CD.coins-=P.cost}
+  const res=[...Array(k)].map(()=>{const c=cardPull(s);if(how==='try')return {c,dup:false};const dup=(CD.own[c.id]|0)>0;CD.own[c.id]=(CD.own[c.id]|0)+1;return {c,dup}});
+  let bonus=0;if(how!=='try'&&cdCount(s)===s.cards.length&&!CD.done[s.id]){CD.done[s.id]=1;CD.coins+=SET_BONUS;bonus=SET_BONUS}
+  if(how!=='try')cdSave();
+  const top=res.reduce((a,x)=>TIERS[x.c.t].r>TIERS[a.c.t].r?x:a,res[0]);
+  const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const el=document.createElement('div');el.className='po-over';el.style.setProperty('--tc',TIERS[top.c.t].c);
   el.innerHTML=`<div class="po-rays"></div><div class="po-flash"></div>
-   <div class="po-stage"><div class="pack big"><div class="pk-top"></div><div class="pk-body"><span class="disp">The Dynasty</span><b class="disp">Hard in the Paint</b></div></div>
-   <div class="po-card"><div class="po-back"><span class="disp">The<br>Dynasty</span></div><div class="po-front">${cardFace(c)}</div></div></div>
-   <div class="po-info"><div class="po-tier disp">${T.n}</div><div class="po-name">${esc(c.n)}</div><div class="po-tag ${dup?'dup':'new'}">${dup?`Duplicate · +${DUP_COINS} coins`:'New card'}</div>${full?'<div class="po-tag set">Set complete · +25 coins</div>':''}
-   <div class="po-b"><button class="btn" id="poAgain">Open another</button><button class="ghost" id="poDone">Done</button></div></div>
+   <div class="po-stage"><div class="pack big"><div class="pk-top"></div><div class="pk-body"><span class="disp">${how==='try'?'Try pack':'The Dynasty'}</span><b class="disp">Hard in the Paint</b>${k>1?`<span class="disp pk-k">${k} cards</span>`:''}</div></div>
+   <div class="po-card"><div class="po-back"><span class="disp">The<br>Dynasty</span></div><div class="po-front"></div></div></div>
+   <div class="po-info"><div class="po-dots">${k>1?res.map(()=>'<i></i>').join(''):''}</div><div class="po-tier disp"></div><div class="po-name"></div><div class="po-tags"></div><div class="po-b"></div></div>
    <div class="po-hint">Tap to open</div>`;
-  document.body.appendChild(el);requestAnimationFrame(()=>el.classList.add('on'));
-  let step=0,timers=[];const later=(f,ms)=>timers.push(setTimeout(f,calm?0:ms));
-  const reveal=()=>{if(step>=2)return;step=2;timers.forEach(clearTimeout);el.classList.add('shake','tear','up','flip','done',c.t==='static'?'zap':'x');tiltOn(el)};
-  const go=()=>{if(step)return reveal();step=1;el.classList.add('shake');
-    later(()=>el.classList.add('glow'),300);
-    later(()=>{el.classList.add('tear');},1100);
-    later(()=>el.classList.add('up'),1350);
-    later(()=>{el.classList.add('flip');if(c.t==='static')el.classList.add('zap')},2000);
-    later(()=>{step=2;el.classList.add('done');tiltOn(el)},2500)};
-  el.addEventListener('click',e=>{if(e.target.closest('button'))return;go()});
-  later(go,calm?0:250);
-  const again=el.querySelector('#poAgain');if(!(CD.coins>=PACK_COST))again.remove();
-  el.querySelector('#poDone').onclick=()=>{el.classList.remove('on');setTimeout(()=>el.remove(),300);cardsOpen()};
-  if(again)again.onclick=()=>{el.remove();cardsOpen();packOpen(s)};
+  document.body.appendChild(el);requestAnimationFrame(()=>el.classList.add('on'));tiltOn(el);
+  let idx=0,step=0,timers=[];const later=(f,ms)=>timers.push(setTimeout(f,calm?0:ms));
+  const close=()=>{el.classList.remove('on');setTimeout(()=>el.remove(),300);cardsOpen(1)};
+  const fill=()=>{const {c,dup}=res[idx],T=TIERS[c.t];
+    el.querySelector('.po-front').innerHTML=cardFace(c);
+    el.querySelector('.po-tier').textContent=T.n;el.querySelector('.po-tier').style.color=T.c;el.querySelector('.po-name').textContent=c.n;
+    el.querySelectorAll('.po-dots i').forEach((d,i)=>d.className=i<idx?'seen':i===idx?'cur':'');
+    const tg=el.querySelector('.po-tags');
+    tg.innerHTML=how==='try'?'<span class="po-tag dup">Try pack · not kept</span>':dup?`<span class="po-tag dup">Duplicate</span><button class="po-tag sell" data-sell>Sell · +${T.sell}</button>`:'<span class="po-tag new">New card</span>';
+    if(idx===res.length-1&&bonus)tg.innerHTML+=`<span class="po-tag set">Set complete · +${bonus} coins</span>`;
+    const sb=tg.querySelector('[data-sell]');if(sb)sb.onclick=()=>{if(sellOne(c)){sb.textContent=`Sold · +${T.sell}`;sb.disabled=true}};
+    const last=idx===res.length-1,bb=el.querySelector('.po-b');
+    const againOk=how==='try'||(how==='buy'&&CD.coins>=P.cost);
+    bb.innerHTML=last?`${againOk?`<button class="btn" id="poAgain">${how==='try'?'Try again':'Open another'}</button>`:''}<button class="ghost" id="poDone">Done</button>`:`<button class="btn" id="poNext">Next card · ${idx+2} of ${res.length}</button>`;
+    const nb=bb.querySelector('#poNext');if(nb)nb.onclick=next;
+    const dn=bb.querySelector('#poDone');if(dn)dn.onclick=close;
+    const ag=bb.querySelector('#poAgain');if(ag)ag.onclick=()=>{el.remove();cardsOpen(1);packOpen(s,k,how==='try'?'try':'buy')}};
+  const zap=()=>{if(res[idx].c.t==='static'){el.classList.remove('zap');void el.offsetWidth;el.classList.add('zap')}};
+  const reveal=()=>{step=2;timers.forEach(clearTimeout);el.classList.add('shake','glow','tear','up','flip','done');zap()};
+  const go=()=>{if(step===1)return reveal();if(step)return;step=1;fill();el.classList.add('shake');
+    later(()=>el.classList.add('glow'),300);later(()=>el.classList.add('tear'),1100);later(()=>el.classList.add('up'),1350);
+    later(()=>{el.classList.add('flip');zap()},2000);later(()=>{step=2;el.classList.add('done')},2500)};
+  function next(){idx++;el.classList.remove('done');el.classList.add('swap');
+    setTimeout(()=>{el.classList.add('enter');el.classList.remove('flip','swap');fill();
+      setTimeout(()=>{el.classList.remove('enter');el.classList.add('flip');zap();setTimeout(()=>el.classList.add('done'),calm?0:450)},calm?0:380)},calm?0:360)}
+  el.addEventListener('click',e=>{if(e.target.closest('button'))return;if(step<2)go()});
+  later(go,250);
 }
-
 function closeBox(){$('#sheet').classList.remove('on');$('#scrim').classList.remove('on')}
 $('#scrim').onclick=closeBox;
 app.addEventListener('click',e=>{const tr=e.target.closest('[data-team]');if(tr)openTeam(+tr.dataset.team)});
