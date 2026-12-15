@@ -909,6 +909,81 @@ tr.tap{cursor:pointer}
 .de-go{padding:4px 14px;background:var(--ball);color:var(--bg);font-size:18px;clip-path:polygon(6px 0,100% 0,calc(100% - 6px) 100%,0 100%)}
 .de-marks{display:grid;grid-template-columns:repeat(5,8px);gap:3px}.de-marks i{width:8px;height:8px;background:var(--surf2)}.de-marks i.y{background:var(--win)}.de-marks i.n{background:var(--loss)}
 @media(min-width:700px){.hol-trio{grid-template-columns:repeat(3,minmax(0,1fr))}.hol-trio .hl-card{grid-template-columns:1fr;align-content:space-between}.hol-trio .hl-top{flex-direction:column;align-items:flex-start}.hol-trio .hl-val{align-items:flex-start}.hol-trio .hl-num{text-align:left}.hol-trio .hl-card .hl-rank{left:auto;right:10px;top:10px;bottom:auto}}
+.hol-mult{display:inline-block;margin-top:2px;padding:1px 7px;font-size:11px;font-weight:800;color:var(--mute);background:var(--surf2);clip-path:polygon(4px 0,100% 0,calc(100% - 4px) 100%,0 100%);white-space:nowrap}
+.hol-mult.on{background:var(--yel);color:#231a00}
+.hol-mult.up{animation:multup .6s cubic-bezier(.3,1.8,.5,1)}
+@keyframes multup{30%{transform:scale(1.5) rotate(-4deg);box-shadow:0 0 18px var(--yel)}}
+.hol-ctl{position:relative}
+.pack[data-k="3"] .pk-top{background:linear-gradient(90deg,#123E78,#3D8BFF,#123E78)}
+.pack[data-k="3"] .pk-body{background:radial-gradient(circle at 50% 38%,#8FD3FF 0,#2F6FE0 30%,#0E2A63 75%),#0E2A63}
+.pack[data-k="3"] .pk-body b{text-shadow:2px 2px 0 #071a40}.pack[data-k="3"] .pk-k{background:#071a40}
+.pack[data-k="5"] .pk-top{background:linear-gradient(90deg,#6B4B00,#F2C230,#6B4B00)}
+.pack[data-k="5"] .pk-body{background:radial-gradient(circle at 50% 38%,#FFF3B0 0,#E2A90E 30%,#5A3B00 75%),#5A3B00}
+.pack[data-k="5"] .pk-body b{text-shadow:2px 2px 0 #3a2600}.pack[data-k="5"] .pk-k{background:#3a2600}
+.pack .pk-k{margin-top:6px;padding:2px 10px;background:#4A0F07;color:var(--yel)!important;font-size:15px!important}
+.cs-row{display:grid;gap:12px;margin-top:12px}
+.cs-row .cards-entry{margin-top:0}
+.store-entry{display:grid;grid-template-columns:130px minmax(0,1fr);gap:14px;align-items:center;width:100%;min-height:112px;padding:12px 20px 12px 14px;text-align:left;background:linear-gradient(115deg,#0E2A63 0 84%,#3D8BFF 84% 89%,var(--yel) 89% 91%,#0E2A63 91%);clip-path:polygon(0 0,100% 0,calc(100% - 16px) 100%,0 100%);transition:transform .2s,filter .2s;overflow:hidden}
+.store-entry:hover{filter:brightness(1.12)}.store-entry:active{transform:scale(.98)}
+.store-entry h3{font-size:30px;margin:0;color:#fff;line-height:1}
+.store-entry p{margin:6px 0 0;color:#CFE0FF;font-size:14px}.store-entry em{color:var(--yel);font-style:normal;font-weight:700}
+.se-packs{position:relative;height:92px}
+.se-packs>span{position:absolute;top:0;left:calc(var(--i)*36px);width:56px;transform:rotate(calc((var(--i) - 1)*8deg));transition:transform .3s}
+.store-entry:hover .se-packs>span{transform:rotate(calc((var(--i) - 1)*14deg)) translateY(-4px)}
+.se-packs .pk-body b{font-size:7px}.se-packs .pk-body span{font-size:5px}.se-packs .pk-k{font-size:6px!important;padding:0 3px;margin-top:2px}
+@media(min-width:700px){.cs-row{grid-template-columns:1fr 1fr}}
+.cd-st{font-size:22px;line-height:1.05}
+.st-h{font-size:clamp(36px,9vw,52px);margin:0 0 14px;line-height:1}
+.st-free{display:grid;width:100%;gap:2px;margin-bottom:16px;padding:14px 18px;text-align:left;background:linear-gradient(115deg,var(--ball) 0 82%,var(--yel) 82% 85%,var(--ball) 85%);color:var(--bg);cursor:pointer;clip-path:polygon(0 0,100% 0,calc(100% - 14px) 100%,0 100%);position:relative;overflow:hidden}
+.st-free::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 30%,rgba(255,255,255,.45) 45%,transparent 60%);background-size:250% 100%;animation:foil 2.4s linear infinite;pointer-events:none}
+.st-free .disp{font-size:28px;line-height:1}.st-free span:last-child{font-size:14px;font-weight:600}
+.st-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.st-pk{display:grid;justify-items:center;gap:8px;padding:16px 10px 14px;background:var(--surf);border:1px solid var(--line);text-align:center}
+.st-pk .pack{width:min(100%,130px);transition:transform .25s cubic-bezier(.3,1.5,.5,1)}
+.st-pk:hover .pack{transform:translateY(-6px) rotate(-2deg)}
+.st-pk .pk-body b{font-size:clamp(13px,3.6vw,20px)}.st-pk .pk-body span{font-size:10px}.st-pk .pk-k{font-size:12px!important}
+.st-info b{display:block;font-size:22px;line-height:1}.st-info span{font-size:12px;color:var(--mute)}
+.st-buy{width:100%;padding-inline:6px;display:flex;align-items:center;justify-content:center;gap:6px}
+.st-buy:disabled{opacity:.4}
+.st-need{font-size:11px;color:var(--mute);margin-top:-4px}
+.st-pk.poor .pack{filter:saturate(.5) brightness(.8)}
+.st-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:18px 0}
+.st-row .sub{margin:0;font-size:13px}
+.st-odds{padding:14px 16px;background:var(--surf);border:1px solid var(--line)}
+.st-o{display:grid;grid-template-columns:96px minmax(0,1fr) 40px 96px;align-items:center;gap:10px;padding:6px 0;font-size:13px}
+.st-o b{font-size:18px;color:var(--c)}.st-o i{display:block;height:8px;background:var(--c)}.st-o span{font-weight:700;text-align:right}.st-o em{font-style:normal;color:var(--mute)}
+.cd-link{display:flex;align-items:center;gap:12px;width:100%;margin-top:16px;padding:14px 16px;background:transparent;border:1px solid var(--line);color:var(--ink);cursor:pointer;font-size:15px}
+.cd-link b{font-size:24px;color:var(--yel);margin-left:auto}.cd-link:hover{background:var(--surf)}
+.hf-r{display:flex;align-items:center;gap:12px}
+.set-btn{display:inline-flex;align-items:center;gap:6px;color:var(--mute)!important;font-weight:600}
+.set-in{width:min(92vw,420px);display:grid;gap:12px;padding:22px;background:var(--surf);border-top:4px solid var(--ball);animation:cvpop .35s cubic-bezier(.2,1.3,.3,1)}
+.set-in h3{font-size:30px;margin:0}
+.set-sec{display:grid;gap:6px;padding:14px;background:var(--bg);border:1px solid var(--line)}
+.set-sec p{margin:0 0 6px;color:var(--mute);font-size:14px}
+.set-sec.warn{border-color:var(--loss);animation:in .3s}
+.btn.danger{background:var(--loss);color:#fff}
+@media(max-width:699px){
+.hol-wrap{display:flex;flex-direction:column;min-height:calc(100dvh - 58px - env(safe-area-inset-top,0px));padding-block:8px 0}
+.hol-hud{grid-template-columns:76px minmax(0,1fr) 76px;align-items:start}
+.hol-st b{font-size:30px}
+.hol-cat{font-size:28px;align-self:center}
+.hol-lv{margin:4px auto 0}.hol-lv button{padding:5px 12px;font-size:13px}
+.hol-dmarks{margin:6px 0 0}
+.hol-stage{margin-top:8px;gap:4px}
+.hl-card{padding:10px 12px 10px 18px;gap:6px}
+.hl-top{gap:10px}.hl-top .tb-big{width:58px;height:42px;border-bottom-width:5px}.hl-top .tb-big i{font-size:20px}
+.hl-name{font-size:24px}
+.hl-team{font-size:10px}.hl-pos{font-size:12px;margin-top:0}
+.hl-num{font-size:44px}
+.hol-vs{font-size:18px;padding:0 12px;margin:-2px 0}
+.hol-pop{font-size:34px}
+.hol-q{margin:8px 0 0;font-size:14px;line-height:1.35}
+.hol-ctl{margin-top:auto;position:sticky;bottom:0;z-index:2;padding:10px 0 max(10px,env(safe-area-inset-bottom,0px));background:linear-gradient(rgba(11,31,36,0),var(--bg) 14px)}
+.hol-btn{min-height:54px}.hol-btn span{font-size:24px}
+.hol-life{margin-top:8px;gap:8px}.hol-life button{padding:6px 12px;grid-template-columns:auto 1fr;align-items:center;gap:8px}.hol-life b{font-size:16px}.hol-life span{font-size:11px;line-height:1.2}
+.hol-trio{gap:6px;margin-top:8px}.hol-trio .hl-card{padding:8px 12px 8px 18px}.hol-trio .hl-name{font-size:20px}.hol-trio .hl-num{font-size:36px}.hol-trio .hl-val{padding-top:16px}.hol-trio .hl-top .tb-big{width:48px;height:36px}.hol-trio .hl-top .tb-big i{font-size:17px}
+.st-grid{gap:8px}.st-pk{padding:12px 6px}.st-info b{font-size:18px}.st-o{grid-template-columns:78px minmax(0,1fr) 34px;}.st-o em{grid-column:1/-1;margin-top:-6px;font-size:12px}
+}
 </style>
 
 <header class="bar"><div class="wrap"><button class="logo disp" id="homeBtn">The <b>Dynasty</b></button><span class="coinchip" id="coinChip" hidden title="Coins"><i class="coin"></i><b>0</b></span><button class="ghost" id="resetBtn" hidden>New game</button></div></header>
@@ -922,7 +997,7 @@ const $=s=>document.querySelector(s);
 const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const app=$('#app');
 const SAVE='dynasty-v1';
-const VERSION='0.47';
+const VERSION='0.48';
 const POS=['PG','SG','SF','PF','C'];
 const NB={PG:['SG'],SG:['PG','SF'],SF:['SG','PF'],PF:['SF','C'],C:['PF']};
 const natPos=p=>p.np||p.pos;
@@ -1041,12 +1116,12 @@ function home(){
   <div class="wrap">${canResume?`<div style="padding-top:24px"><button class="btn resume" id="resume">Continue ${esc(MODES[saved.mode].name)} ${saved.phase==='season'?`season${saved.season&&saved.season.rec?` · ${saved.season.rec[0].w}–${saved.season.rec[0].l}`:''}`:'draft'}</button></div>`:''}
   <button class="hol-entry" id="holBtn"><span class="he-ic disp">▲▼</span><div><h3 class="disp">Higher or Lower</h3><p>Two player seasons, one stat. Guess right to keep the streak alive.</p></div><span class="he-best"><span>Best</span><b class="disp">${holBest()}</b><span>${HOL_LV[holLv()].n}</span></span></button>
   ${dailyEntry()}
-  ${cardsEntry()}
+  <div class="cs-row">${cardsEntry()}${storeEntry()}</div>
   <div class="diffrow"><div><div class="lab">Difficulty</div><div class="hint dfhint"></div></div><div class="seg df"><button data-df="easy">Easy</button><button data-df="medium">Medium</button><button data-df="hard">Hard</button></div></div>
   <div class="modes">
    ${modeCard('five','Starting Five','Five spins, five starters. The other 29 teams draft from whoever is left.','<i></i>'.repeat(5))}
    ${modeCard('twelve','Full Twelve','Starters, a backup at every spot and two extra guys. Spin for them, or run a real snake draft.','<i></i>'.repeat(5)+'<i class="b"></i>'.repeat(7))}
-  </div><div class="homefoot"><button class="ghost" id="howBtn">How it works</button><span class="ver">v${VERSION}</span></div></div></div>`;
+  </div><div class="homefoot"><button class="ghost" id="howBtn">How it works</button><span class="hf-r"><button class="ghost set-btn" id="setBtn" aria-label="Settings"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M19.4 13a7.6 7.6 0 0 0 0-2l2.1-1.6-2-3.5-2.5 1a7.4 7.4 0 0 0-1.7-1L14.9 3h-4l-.4 2.9a7.4 7.4 0 0 0-1.7 1l-2.5-1-2 3.5L6.4 11a7.6 7.6 0 0 0 0 2l-2.1 1.6 2 3.5 2.5-1a7.4 7.4 0 0 0 1.7 1l.4 2.9h4l.4-2.9a7.4 7.4 0 0 0 1.7-1l2.5 1 2-3.5zM12.9 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z"/></svg>Settings</button><span class="ver">v${VERSION}</span></span></div></div></div>`;
   const cfg={po:true,len:7,dt:'spin',diff:'medium'};
   try{Object.assign(cfg,JSON.parse(localStorage.getItem('dynasty-cfg')||'{}'))}catch(e){}
   const paint=()=>{app.querySelectorAll('.sw').forEach(x=>{x.classList.toggle('on',cfg.po);x.setAttribute('aria-checked',cfg.po)});app.querySelectorAll('.seg.len').forEach(x=>x.classList.toggle('off',!cfg.po));app.querySelectorAll('.seg.len button').forEach(x=>x.classList.toggle('on',+x.dataset.len===cfg.len));app.querySelectorAll('.seg.dt button').forEach(x=>x.classList.toggle('on',x.dataset.dt===cfg.dt));app.querySelectorAll('.seg.df button').forEach(x=>x.classList.toggle('on',x.dataset.df===cfg.diff));
@@ -1064,7 +1139,7 @@ function home(){
     if(m==='twelve'&&cfg.dt==='snake'){S.phase='snake';S.sn={ord:shuffle([...Array(30).keys()]),pick:0,r:[...Array(30)].map(()=>Array(12).fill(null)),log:[]}}
     save();render();scrollTo(0,0)});
   $('#howBtn').onclick=()=>guide();if(!seen('guide'))setTimeout(()=>guide(),250);
-  $('#holBtn').onclick=()=>holStart();$('#dailyBtn').onclick=()=>dailyStart();$('#cardsBtn').onclick=()=>cardsOpen();
+  $('#holBtn').onclick=()=>holStart();$('#dailyBtn').onclick=()=>dailyStart();$('#cardsBtn').onclick=()=>cardsOpen();$('#storeBtn').onclick=()=>storeOpen();$('#setBtn').onclick=settingsOpen;
   const r=$('#resume');if(r)r.onclick=()=>{S=saved;render()};
 }
 
@@ -1518,7 +1593,7 @@ function season(){
   app.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{stab=b.dataset.tab;season();scrollTo({top:0})});
   app.querySelectorAll('[data-cat]').forEach(b=>b.onclick=()=>{statCat=b.dataset.cat;season()});
   const rp=$('#replay');if(rp)rp.onclick=()=>ceremony();
-  const pk=$('#payPacks');if(pk)pk.onclick=()=>cardsOpen();if(se.payFresh){se.payFresh=0;save()}
+  const pk=$('#payPacks');if(pk)pk.onclick=()=>storeOpen();if(se.payFresh){se.payFresh=0;save()}
   const mb=$('#mins');if(mb)mb.onclick=openMinutes;
   const q=$('#plq');if(q)q.oninput=()=>{const v=q.value.trim().toLowerCase();if(v.length<2){$('#plr').innerHTML='';return}
     const hits=[];se.teams.forEach((t,ti)=>t.rot.forEach(r=>{if(r.id!=='bench'&&byId[r.id].n.toLowerCase().includes(v))hits.push({id:r.id,ti})}));
@@ -1853,6 +1928,7 @@ const HOL_CATS=[[0,'Points','points per game','pts'],[1,'Rebounds','rebounds per
 let HOLPOOL=null,H=null;
 const HOL_LV={easy:{n:'Easy',start:.75,step:.03,floor:.3,coin:3},medium:{n:'Medium',start:.5,step:.025,floor:.12,coin:5},hard:{n:'Hard',start:.3,step:.02,floor:.04,coin:8}};
 const DAILY_N=10,DAILY_COIN=5;
+const holMult=st=>st>=10?2:st>=5?1.5:1;
 function holLv(){try{const v=localStorage.getItem('dynasty-hol-lv');return HOL_LV[v]?v:'medium'}catch(e){return 'medium'}}
 function holBest(lv){lv=lv||holLv();try{const o=localStorage.getItem('dynasty-hol-best');if(o!==null){if(!localStorage.getItem('dynasty-hol-best-medium'))localStorage.setItem('dynasty-hol-best-medium',o);localStorage.removeItem('dynasty-hol-best')}return +localStorage.getItem('dynasty-hol-best-'+lv)||0}catch(e){return 0}}
 function holLvRow(dis){const lv=H&&!H.daily?H.lv:holLv();return `<div class="seg hol-lv${dis?' off':''}" role="radiogroup" aria-label="Higher or Lower difficulty">${Object.entries(HOL_LV).map(([k,v])=>`<button role="radio" aria-checked="${k===lv}" class="${k===lv?'on':''}" data-lv="${k}"${dis?' disabled':''}>${v.n}</button>`).join('')}</div>`}
@@ -1888,7 +1964,7 @@ window.holState=()=>H&&{lv:H.lv,kind:H.kind,daily:!!H.daily,round:H.round,best:H
 function holStart(lv){
   if(lv)try{localStorage.setItem('dynasty-hol-lv',lv)}catch(e){}
   lv=lv||holLv();
-  H={streak:0,used:new Set(),lv,busy:false,best:holBest(lv),life:{skip:1,scout:1}};holDeal();
+  H={streak:0,coins:0,used:new Set(),lv,busy:false,best:holBest(lv),life:{skip:1,scout:1}};holDeal();
   document.body.classList.remove('hard');coinUI(false);scrollTo(0,0);
   holRender(true);
 }
@@ -1919,12 +1995,12 @@ function holRender(first){
   const q=H.kind==='pair'?`Did <b>${esc(H.b.n)}</b> average more or fewer ${cat} than <b>${esc(H.a.n.split(' ').slice(-1)[0])}</b>?`
     :H.kind==='most'?`<span class="hol-tag disp">Three-way</span> Who averaged the most ${cat}? Tap a player.`:`<span class="hol-tag disp">Rank them</span> Tap from most to fewest ${cat}.`;
   app.innerHTML=`<div class="hol ${first?'hol-in':''}${D?' daily':''}"><div class="wrap hol-wrap">
-   <div class="hol-hud"><div class="hol-st"><span>${D?'Round':'Streak'}</span><b class="disp" id="holStreak">${D?`${H.round+1}<small>/${DAILY_N}</small>`:H.streak}</b></div><div class="hol-cat disp" id="holCat">${[...c[1]].map((ch,i)=>`<span style="animation-delay:${i*35}ms">${esc(ch)}</span>`).join('')}</div><div class="hol-st r"><span>${D?'Score':'Best'}</span><b class="disp" id="holBestN">${D?H.score:Math.max(H.best,H.streak)}</b></div></div>
+   <div class="hol-hud"><div class="hol-st"><span>${D?'Round':'Streak'}</span><b class="disp" id="holStreak">${D?`${H.round+1}<small>/${DAILY_N}</small>`:H.streak}</b>${D?'':`<span class="hol-mult ${holMult(H.streak)>1?'on':''}" id="holMult">×${holMult(H.streak)} coins</span>`}</div><div class="hol-cat disp" id="holCat">${[...c[1]].map((ch,i)=>`<span style="animation-delay:${i*35}ms">${esc(ch)}</span>`).join('')}</div><div class="hol-st r"><span>${D?'Score':'Best'}</span><b class="disp" id="holBestN">${D?H.score:Math.max(H.best,H.streak)}</b></div></div>
    ${D?`<div class="hol-dmarks">${[...Array(DAILY_N)].map((_,i)=>`<i class="${i<H.marks.length?(H.marks[i]?'y':'n'):i===H.round?'cur':''}"></i>`).join('')}</div>`:holLvRow(H.streak>0)}
    ${stage}
    <p class="hol-q">${q}</p>
-   ${H.kind==='pair'?`<div class="hol-btns"><button class="hol-btn up" data-g="1"><span class="disp">▲ Higher</span></button><button class="hol-btn dn" data-g="-1"><span class="disp">▼ Lower</span></button></div>`:''}
-   ${D?'':`<div class="hol-life"><button data-l="skip" ${H.life.skip?'':'disabled'}><b class="disp">Skip</b><span>${H.life.skip?'New matchup, keep your streak':'Used'}</span></button><button data-l="scout" ${H.life.scout&&!H.scout?'':'disabled'}><b class="disp">Scout</b><span>${H.life.scout?'See their other stats':'Used'}</span></button></div>`}
+   <div class="hol-ctl">${H.kind==='pair'?`<div class="hol-btns"><button class="hol-btn up" data-g="1"><span class="disp">▲ Higher</span></button><button class="hol-btn dn" data-g="-1"><span class="disp">▼ Lower</span></button></div>`:''}
+   ${D?'':`<div class="hol-life"><button data-l="skip" ${H.life.skip?'':'disabled'}><b class="disp">Skip</b><span>${H.life.skip?'New matchup, keep your streak':'Used'}</span></button><button data-l="scout" ${H.life.scout&&!H.scout?'':'disabled'}><b class="disp">Scout</b><span>${H.life.scout?'See their other stats':'Used'}</span></button></div>`}</div>
   </div></div>`;
   app.querySelectorAll('.hol-btn').forEach(b=>b.onclick=()=>holGuess(+b.dataset.g));
   app.querySelectorAll('.hl-t').forEach(b=>{b.onclick=()=>holTap(+b.dataset.i);b.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();holTap(+b.dataset.i)}}});
@@ -1970,7 +2046,9 @@ function holResult(right,card){
     setTimeout(()=>{H.round++;if(H.round>=DAILY_N)return dailyFinish();$('#holStage').classList.add('slide');setTimeout(()=>{holDeal();H.busy=false;holRender(false);$('#holStage').classList.add('enter')},480)},1000);
     return}
   if(right){
-    H.streak++;const s=$('#holStreak');s.textContent=H.streak;s.classList.remove('bump');void s.offsetWidth;s.classList.add('bump');if(H.streak>H.best){const bn=$('#holBestN');bn.textContent=H.streak;bn.classList.remove('bump');void bn.offsetWidth;bn.classList.add('bump')}
+    const m0=holMult(H.streak);H.coins+=HOL_LV[H.lv].coin*m0;
+    H.streak++;const m1=holMult(H.streak),mb=$('#holMult');if(mb){mb.textContent=`×${m1} coins`;if(m1>m0){mb.classList.add('on');mb.classList.remove('up');void mb.offsetWidth;mb.classList.add('up')}}
+    const s=$('#holStreak');s.textContent=H.streak;s.classList.remove('bump');void s.offsetWidth;s.classList.add('bump');if(H.streak>H.best){const bn=$('#holBestN');bn.textContent=H.streak;bn.classList.remove('bump');void bn.offsetWidth;bn.classList.add('bump')}
     const pop=document.createElement('div');pop.className='hol-pop disp';pop.textContent='+1';card.appendChild(pop);
     setTimeout(()=>{$('#holStage').classList.add('slide');setTimeout(()=>{holDeal();H.busy=false;holRender(false);$('#holStage').classList.add('enter')},520)},H.kind==='pair'?850:1300);
   }else{
@@ -1984,17 +2062,17 @@ function confetti(el){if(matchMedia('(prefers-reduced-motion: reduce)').matches)
 function holLast(){const c=HOL_CATS[H.cat];if(H.kind==='pair')return `${esc(H.b.n)} averaged ${H.b.s[H.cat].toFixed(1)} ${c[2]}, ${esc(H.a.n)} ${H.a.s[H.cat].toFixed(1)}.`;
   return `Most to fewest ${c[1].toLowerCase()}: ${[...H.trio].sort((a,b)=>b.s[H.cat]-a.s[H.cat]).map(p=>`${esc(p.n)} ${p.s[H.cat].toFixed(1)}`).join(', ')}.`}
 function holOver(){
-  const best=holBest(H.lv),nb=H.streak>best,earned=H.streak*HOL_LV[H.lv].coin+(nb&&H.streak>0?25:0);cdAdd(earned);if(nb)try{localStorage.setItem('dynasty-hol-best-'+H.lv,H.streak)}catch(e){}
+  const best=holBest(H.lv),nb=H.streak>best,earned=Math.round(H.coins)+(nb&&H.streak>0?25:0);cdAdd(earned);if(nb)try{localStorage.setItem('dynasty-hol-best-'+H.lv,H.streak)}catch(e){}
   const line=`I got ${H.streak} in a row on The Dynasty: Higher or Lower (${HOL_LV[H.lv].n}) 🏀${nb?' New best!':''}`;
   const el=document.createElement('div');el.className='hol-over';
   el.innerHTML=`<canvas class="srx-conf"></canvas><div class="hol-ov-in"><div class="hol-ov-l">${nb?'New best':'Game over'}</div><div class="disp hol-ov-n">${H.streak}</div><div class="hol-ov-s">in a row · ${HOL_LV[H.lv].n}${nb?'':` · best ${best}`}</div>${earned?`<div class="hol-coins"><i class="coin"></i> +${earned} coins${nb?' · best bonus':''}${CD.coins>=PACKS[0].cost?'<button id="holCards">Open packs</button>':''}</div>`:''}
    <p class="sub" style="margin:10px 0 0">${holLast()}</p>
-   ${holLvRow(false)}<p class="sub hol-ov-bl">Best on this level: <b class="hol-ov-best">${Math.max(best,H.streak)}</b> · ${HOL_LV[H.lv].coin} coins per right answer</p><div class="hol-ov-b"><button class="btn" id="holAgain">Play again</button><button class="btn sec" id="holCopy">Copy score</button><button class="ghost" id="holHome">Back to menu</button></div></div>`;
+   ${holLvRow(false)}<p class="sub hol-ov-bl">Best on this level: <b class="hol-ov-best">${Math.max(best,H.streak)}</b> · ${HOL_LV[H.lv].coin} coins a right answer, ×1.5 from 5 in a row, ×2 from 10</p><div class="hol-ov-b"><button class="btn" id="holAgain">Play again</button><button class="btn sec" id="holCopy">Copy score</button><button class="ghost" id="holHome">Back to menu</button></div></div>`;
   document.body.appendChild(el);requestAnimationFrame(()=>el.classList.add('on'));
   const close=()=>{el.classList.remove('on');setTimeout(()=>el.remove(),300)};
   let pick=H.lv;el.querySelectorAll('.hol-lv button').forEach(b=>b.onclick=()=>{pick=b.dataset.lv;el.querySelectorAll('.hol-lv button').forEach(x=>{const on=x===b;x.classList.toggle('on',on);x.setAttribute('aria-checked',on)});el.querySelector('.hol-ov-best').textContent=pick===H.lv?Math.max(best,H.streak):holBest(pick)});
   el.querySelector('#holAgain').onclick=()=>{close();holStart(pick)};
-  const hc=el.querySelector('#holCards');if(hc)hc.onclick=()=>{close();cardsOpen()};
+  const hc=el.querySelector('#holCards');if(hc)hc.onclick=()=>{close();storeOpen()};
   el.querySelector('#holHome').onclick=()=>{close();H=null;S={phase:'home'};render();S=null};
   el.querySelector('#holCopy').onclick=async e=>{try{await navigator.clipboard.writeText(line);e.target.textContent='Copied'}catch(x){e.target.textContent='Copy failed'}};
   if(nb&&H.streak>0)confetti(el);
@@ -2036,23 +2114,45 @@ function coinUI(show){if(show!==undefined)coinShown=show;const el=$('#coinChip')
 function nameFs(n){const L=n.length;return (L<=14?6.6:6.6*14/L).toFixed(2)}
 function cardFace(c,cls=''){return `<div class="pc ${cls}" data-t="${c.t}"><img src="cards/${c.id}.webp" alt="${esc(c.n)}" draggable="false"><div class="pc-name disp" style="--fs:${nameFs(c.n)}cqw">${esc(c.n)}</div><div class="pc-shine" style="--m:url(cards/${c.id}.webp)"></div></div>`}
 function cardsEntry(){cdLoad();const s=CSETS[0],k=cdCount(s);
-  return `<button class="cards-entry" id="cardsBtn"><div class="ce-txt"><h3 class="disp">Card Collection</h3><p>${esc(s.name)} · ${k}/${s.cards.length}${CD.free?' · <em>free pack waiting</em>':''}</p></div><div class="ce-fan">${s.cards.slice(0,3).map((c,i)=>CD.own[c.id]?`<img src="cards/${c.id}.webp" alt="" style="--i:${i}">`:`<span class="ce-blank" style="--i:${i}">?</span>`).join('')}</div></button>`}
+  return `<button class="cards-entry" id="cardsBtn"><div class="ce-txt"><h3 class="disp">Card Collection</h3><p>${esc(s.name)} · ${k}/${s.cards.length} collected</p></div><div class="ce-fan">${s.cards.slice(0,3).map((c,i)=>CD.own[c.id]?`<img src="cards/${c.id}.webp" alt="" style="--i:${i}">`:`<span class="ce-blank" style="--i:${i}">?</span>`).join('')}</div></button>`}
 function cardsOpen(keep){
   if(!keep)scrollTo(0,0);H=null;cdLoad();coinUI(true);const s=CSETS[0],k=cdCount(s);
-  const packBtn=p=>{const save=p.k*PACKS[0].cost-p.cost;return `<button class="pk-buy" data-k="${p.k}" ${CD.coins>=p.cost?'':'disabled'}><span class="disp">${p.k} card${p.k>1?'s':''}</span><b><i class="coin"></i>${p.cost}</b><em>${save?`Save ${save}`:'&nbsp;'}</em></button>`};
   app.innerHTML=`<div class="cards hol-in"><div class="wrap cd-wrap">
    <div class="cd-head"><div class="cd-kick">Set 1</div><h2 class="disp">${esc(s.name)}</h2></div>
    <div class="cd-prog"><i style="width:${k/s.cards.length*100}%"></i></div><div class="cd-pl">${k} of ${s.cards.length} collected${k===s.cards.length?' · set complete':` · finish the set for ${SET_BONUS} coins`}</div>
    <div class="cd-shop"><div class="pack mini"><div class="pk-top"></div><div class="pk-body"><span class="disp">The Dynasty</span><b class="disp">Hard in the Paint</b></div></div>
-    <div class="cd-buy">${CD.free?`<button class="btn" id="cdFree">Open your free pack</button>`:`<div class="pk-row">${PACKS.map(packBtn).join('')}</div>`}
-    <div class="cd-odds">${Object.values(TIERS).map(t=>`<span style="--c:${t.c}">${t.n} ${t.w}%</span>`).join('')}</div>
-    <div class="cd-foot"><button class="ghost" id="cdTry">Try a pack</button><span>Earn coins from seasons and Higher or Lower.</span></div></div></div>
+    <div class="cd-buy"><b class="disp cd-st">${CD.free?'Your free pack is waiting':'Need more cards?'}</b><p class="sub" style="margin:4px 0 10px">Packs of 1, 3 or 5 cards. Earn coins from seasons and Higher or Lower.</p><button class="btn" id="cdStore">Go to the Pack Store</button></div></div>
    <div class="cd-grid">${s.cards.map(c=>{const n=CD.own[c.id]|0;return n?`<button class="cd-slot own" data-id="${c.id}">${cardFace(c)}${n>1?`<span class="cd-dup">×${n}</span>`:''}</button>`:`<div class="cd-slot miss" style="--c:${TIERS[c.t].c}"><b class="disp">?</b><span>${TIERS[c.t].n}</span></div>`}).join('')}</div>
   </div></div>`;
-  const fr=$('#cdFree');if(fr)fr.onclick=()=>packOpen(s,1,'free');
-  app.querySelectorAll('.pk-buy').forEach(b=>b.onclick=()=>packOpen(s,+b.dataset.k,'buy'));
-  $('#cdTry').onclick=()=>packOpen(s,1,'try');
+  $('#cdStore').onclick=()=>storeOpen();
   app.querySelectorAll('.cd-slot.own').forEach(b=>b.onclick=()=>cardView(s.cards.find(c=>c.id===b.dataset.id)));
+}
+function packArt(k,label){return `<div class="pack" data-k="${k}"><div class="pk-top"></div><div class="pk-body"><span class="disp">${label||'The Dynasty'}</span><b class="disp">Hard in the Paint</b><span class="disp pk-k">${k} card${k>1?'s':''}</span></div></div>`}
+function storeEntry(){cdLoad();return `<button class="store-entry" id="storeBtn"><div class="se-packs">${[1,3,5].map((k,i)=>`<span style="--i:${i}">${packArt(k)}</span>`).join('')}</div><div><h3 class="disp">Pack Store</h3><p>${CD.free?'<em>Free pack waiting</em>':'Packs of 1, 3 or 5 cards'}</p></div></button>`}
+function storeOpen(keep){
+  if(!keep)scrollTo(0,0);H=null;cdLoad();coinUI(true);const s=CSETS[0],k=cdCount(s);
+  app.innerHTML=`<div class="store hol-in"><div class="wrap cd-wrap">
+   <div class="cd-kick">Set 1 · ${esc(s.name)}</div><h2 class="disp st-h">Pack Store</h2>
+   ${CD.free?`<button class="st-free" id="stFree"><span class="disp">Free pack</span><span>Your first pack is on us. Tap to open.</span></button>`:''}
+   <div class="st-grid">${PACKS.map(p=>{const save=p.k*PACKS[0].cost-p.cost,ok=CD.coins>=p.cost;return `<div class="st-pk ${ok?'':'poor'}">${packArt(p.k)}<div class="st-info"><b class="disp">${p.k} card${p.k>1?'s':''}</b><span>${save?`${Math.round(p.cost/p.k)} a card · save ${save}`:'100 a card'}</span></div><button class="btn st-buy" data-k="${p.k}" ${ok?'':'disabled'}><i class="coin"></i> ${p.cost}</button>${ok?'':`<span class="st-need">${p.cost-CD.coins} more coins</span>`}</div>`}).join('')}</div>
+   <div class="st-row"><button class="btn sec" id="stTry">Try a pack</button><span class="sub">Watch a pack open for free. You don't keep the card.</span></div>
+   <div class="st-odds"><div class="grp">Odds for every card</div>${Object.values(TIERS).map(t=>`<div class="st-o" style="--c:${t.c}"><b class="disp">${t.n}</b><i style="width:${Math.max(4,t.w)}%"></i><span>${t.w}%</span><em>sells for ${t.sell}</em></div>`).join('')}</div>
+   <button class="cd-link" id="stCol"><span>Your collection</span><b class="disp">${k}/${s.cards.length}</b><span>→</span></button>
+  </div></div>`;
+  const fr=$('#stFree');if(fr)fr.onclick=()=>packOpen(s,1,'free');
+  app.querySelectorAll('.st-buy').forEach(b=>b.onclick=()=>packOpen(s,+b.dataset.k,'buy'));
+  $('#stTry').onclick=()=>packOpen(s,1,'try');$('#stCol').onclick=()=>cardsOpen();
+}
+function settingsOpen(){
+  const el=document.createElement('div');el.className='cv-over set-over';
+  const step=n=>{el.innerHTML=`<div class="set-in"><h3 class="disp">Settings</h3>${n===0?`<div class="set-sec"><b>Reset everything</b><p>Start over with zero coins and an empty collection.</p><button class="btn danger" id="r1">Reset everything</button></div>`
+    :n===1?`<div class="set-sec warn"><b>This wipes all your progress</b><p>Your coins, cards, Higher or Lower bests, today's daily challenge and your saved season all go. There's no undo.</p><button class="btn danger" id="r2">Yes, wipe it</button></div>`
+    :`<div class="set-sec warn"><b>Last check</b><p>Tap Reset now and everything is gone for good.</p><button class="btn danger" id="r3">Reset now</button></div>`}<button class="ghost" id="setClose">${n?'Cancel':'Close'}</button></div>`;
+    const b=el.querySelector('#r1,#r2,#r3');b.onclick=()=>{if(n<2)return step(n+1);
+      try{Object.keys(localStorage).filter(k=>k.startsWith('dynasty')&&!k.startsWith('dynasty-seen-')).forEach(k=>localStorage.removeItem(k))}catch(e){}location.reload()};
+    el.querySelector('#setClose').onclick=()=>{el.classList.remove('on');setTimeout(()=>el.remove(),300)}};
+  step(0);document.body.appendChild(el);requestAnimationFrame(()=>el.classList.add('on'));
+  el.addEventListener('click',e=>{if(e.target===el){el.classList.remove('on');setTimeout(()=>el.remove(),300)}});
 }
 function cardPull(s){const w=c=>TIERS[c.t].w/s.cards.filter(x=>x.t===c.t).length;const tot=s.cards.reduce((a,c)=>a+w(c),0);
   let r=Math.random()*tot;for(const c of s.cards){r-=w(c);if(r<=0)return c}return s.cards[0]}
@@ -2078,13 +2178,13 @@ function packOpen(s,k,how){
   const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
   const el=document.createElement('div');el.className='po-over';el.style.setProperty('--tc',TIERS[top.c.t].c);
   el.innerHTML=`<div class="po-rays"></div><div class="po-flash"></div>
-   <div class="po-stage"><div class="pack big"><div class="pk-top"></div><div class="pk-body"><span class="disp">${how==='try'?'Try pack':'The Dynasty'}</span><b class="disp">Hard in the Paint</b>${k>1?`<span class="disp pk-k">${k} cards</span>`:''}</div></div>
+   <div class="po-stage">${packArt(k,how==='try'?'Try pack':'').replace('class="pack"','class="pack big"')}
    <div class="po-card"><div class="po-back"><span class="disp">The<br>Dynasty</span></div><div class="po-front"></div></div></div>
    <div class="po-info"><div class="po-dots">${k>1?res.map(()=>'<i></i>').join(''):''}</div><div class="po-tier disp"></div><div class="po-name"></div><div class="po-tags"></div><div class="po-b"></div></div>
    <div class="po-hint">Tap to open</div>`;
   document.body.appendChild(el);requestAnimationFrame(()=>el.classList.add('on'));tiltOn(el);
   let idx=0,step=0,timers=[];const later=(f,ms)=>timers.push(setTimeout(f,calm?0:ms));
-  const close=()=>{el.classList.remove('on');setTimeout(()=>el.remove(),300);cardsOpen(1)};
+  const close=()=>{el.classList.remove('on');setTimeout(()=>el.remove(),300);storeOpen(1)};
   const fill=()=>{const {c,dup}=res[idx],T=TIERS[c.t];
     el.querySelector('.po-front').innerHTML=cardFace(c);
     el.querySelector('.po-tier').textContent=T.n;el.querySelector('.po-tier').style.color=T.c;el.querySelector('.po-name').textContent=c.n;
@@ -2098,7 +2198,7 @@ function packOpen(s,k,how){
     bb.innerHTML=last?`${againOk?`<button class="btn" id="poAgain">${how==='try'?'Try again':'Open another'}</button>`:''}<button class="ghost" id="poDone">Done</button>`:`<button class="btn" id="poNext">Next card · ${idx+2} of ${res.length}</button>`;
     const nb=bb.querySelector('#poNext');if(nb)nb.onclick=next;
     const dn=bb.querySelector('#poDone');if(dn)dn.onclick=close;
-    const ag=bb.querySelector('#poAgain');if(ag)ag.onclick=()=>{el.remove();cardsOpen(1);packOpen(s,k,how==='try'?'try':'buy')}};
+    const ag=bb.querySelector('#poAgain');if(ag)ag.onclick=()=>{el.remove();storeOpen(1);packOpen(s,k,how==='try'?'try':'buy')}};
   const zap=()=>{if(res[idx].c.t==='static'){el.classList.remove('zap');void el.offsetWidth;el.classList.add('zap')}};
   const reveal=()=>{step=2;timers.forEach(clearTimeout);el.classList.add('shake','glow','tear','up','flip','done');zap()};
   const go=()=>{if(step===1)return reveal();if(step)return;step=1;fill();el.classList.add('shake');
