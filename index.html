@@ -675,7 +675,7 @@ const $=s=>document.querySelector(s);
 const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const app=$('#app');
 const SAVE='dynasty-v1';
-const VERSION='0.42';
+const VERSION='0.43';
 const POS=['PG','SG','SF','PF','C'];
 const NB={PG:['SG'],SG:['PG','SF'],SF:['SG','PF'],PF:['SF','C'],C:['PF']};
 const natPos=p=>p.np||p.pos;
@@ -791,7 +791,7 @@ function home(){
   const saved=load();
   const canResume=saved&&saved.phase&&saved.phase!=='home';
   app.innerHTML=`<div class="screen"><section class="hero">${courtSvg()}<div class="wrap"><h1 class="disp">The Dynasty</h1><p>Spin a franchise and a decade, draft real players from 1980 to today, then see how your team survives 82 games.</p></div></section>
-  <div class="wrap">${canResume?`<div style="padding-top:24px"><button class="btn resume" id="resume">Continue ${esc(MODES[saved.mode].name)} ${saved.phase==='season'?'season':'draft'}</button></div>`:''}
+  <div class="wrap">${canResume?`<div style="padding-top:24px"><button class="btn resume" id="resume">Continue ${esc(MODES[saved.mode].name)} ${saved.phase==='season'?`season${saved.season&&saved.season.rec?` · ${saved.season.rec[0].w}–${saved.season.rec[0].l}`:''}`:'draft'}</button></div>`:''}
   <div class="diffrow"><div><div class="lab">Difficulty</div><div class="hint dfhint"></div></div><div class="seg df"><button data-df="easy">Easy</button><button data-df="medium">Medium</button><button data-df="hard">Hard</button></div></div>
   <div class="modes">
    ${modeCard('five','Starting Five','Five spins, five starters. The other 29 teams draft from whoever is left.','<i></i>'.repeat(5))}
@@ -1245,7 +1245,7 @@ function season(){
   const tabs=[['team','Team'],['league','League'],['stats','Stats'],['hl',over?'Recap':'Highlights']];if(po)tabs.push(['po','Playoffs']);if(over)tabs.push(['aw','Awards']);
   if(!tabs.some(t=>t[0]===stab))stab='team';
   let body='';
-  if(stab==='team')body=`${next?`<div class="next"><div><div class="lbl">Game ${se.day+1} · ${next[0]===0?'Home':'Away'}</div><div style="font-weight:600">${next[0]===0?'vs':'at'} ${esc(se.teams[nextOpp].name)} <span style="color:var(--mute);font-weight:400">(${se.rec[nextOpp].w}–${se.rec[nextOpp].l})</span></div></div></div>`:''}<div class="pohead" style="margin-bottom:6px"><span class="grp" style="margin:0">Your players</span><button class="btn sec" id="mins" style="min-height:40px;padding:0 16px">Set minutes</button></div>${injLine(se)}${diff()==='hard'?'':balanceHtml(STR[0].jobs,STR[0].usage/STR[0].ballCap,'Team balance on the floor')}${yourStatsHtml(se)}`;
+  if(stab==='team')body=`${next?`<div class="next"><div><div class="lbl">Game ${se.day+1} · ${next[0]===0?'Home':'Away'}</div><div style="font-weight:600" class="tn">${teamBadge(nextOpp)}${next[0]===0?'vs':'at'} ${esc(se.teams[nextOpp].name)} <span style="color:var(--mute);font-weight:400">(${se.rec[nextOpp].w}–${se.rec[nextOpp].l})</span></div></div></div>`:''}<div class="pohead" style="margin-bottom:6px"><span class="grp" style="margin:0">Your players</span><button class="btn sec" id="mins" style="min-height:40px;padding:0 16px">Set minutes</button></div>${injLine(se)}${diff()==='hard'?'':balanceHtml(STR[0].jobs,STR[0].usage/STR[0].ballCap,'Team balance on the floor')}${yourStatsHtml(se)}`;
   else if(stab==='league')body=`<div class="grp">Standings · tap a team to see its roster</div>${standingsHtml(rows)}`;
   else if(stab==='stats')body=`<input id="plq" class="plq" type="search" placeholder="Find any player in the league" autocomplete="off"><div id="plr"></div><div class="grp" style="margin-top:16px">League leaders</div>${leagueStatsHtml()}`;
   else if(stab==='hl')body='<div id="hl"></div>';
@@ -1255,7 +1255,7 @@ function season(){
   app.innerHTML=`<div class="${anim?'screen ':''}wrap seasonwrap">${tip('season','Play games with the buttons below. Tabs at the bottom show standings, stats and highlights. Tap any team in League to see its roster.')}
 <div class="score"><div class="rec disp">${me.w}<span class="d">–</span>${me.l}</div><div class="scorebits">${over?(po&&po.champ==null?`<b>${ROUNDS[po.round]}</b><br>`:'<b>Season over.</b><br>'):''}<b>${rank}${['th','st','nd','rd'][rank%10>3||[11,12,13].includes(rank%100)?0:rank%10]}</b> of 30 · ${gb<=0?'<b>league best</b>':`${gb} back`}<br>${S.coach?`${esc(S.coach)} · ${esc((STYLES.find(x=>x.k===S.style)||STYLES[0]).n)}<br>`:''}${se.day?`Point diff ${((me.pf-me.pa)/se.day>=0?'+':'')}${((me.pf-me.pa)/se.day).toFixed(1)}`:'82 games to play'}</div></div>
    <div class="prog"><i style="width:${se.day/82*100}%"></i></div>
-   <div class="ctl">${po&&po.champ==null?`<button class="btn" data-p="g">Next game</button><button class="btn sec" data-p="r">Sim round</button><button class="btn sec" data-p="a">Sim to the title</button>`:over?`<button class="btn" id="again">Play again</button>`:`<button class="btn" data-k="1">Next game</button><button class="btn sec" data-k="4">Sim week</button><button class="btn sec" data-k="82">${cfgOf().po?'Sim to playoffs':'Sim to end'}</button>`}</div>
+   <div class="ctl">${po&&po.champ==null?`<button class="btn" data-p="g">Next game</button><button class="btn sec" data-p="r">Sim round</button><button class="btn sec" data-p="a">Sim to the title</button>`:over?`<button class="btn" id="runback">Run it back</button><button class="btn sec" id="again">New draft</button>`:`<button class="btn" data-k="1">Next game</button><button class="btn sec" data-k="4">Sim week</button><button class="btn sec" data-k="82">${cfgOf().po?'Sim to playoffs':'Sim to end'}</button>`}</div>
    <div class="tabpane" style="margin-top:22px">${body}</div>
   </div>
   <nav class="tabbar"><div>${tabs.map(([k,l])=>`<button data-tab="${k}" class="${stab===k?'on':''}">${l}</button>`).join('')}</div></nav>`;
@@ -1263,6 +1263,7 @@ function season(){
   app.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>simPlayoffs(b.dataset.p));
   app.querySelectorAll('[data-pg]').forEach(b=>b.onclick=()=>openBox(S.season.pg[+b.dataset.pg]));
   const ag=$('#again');if(ag)ag.onclick=()=>{S={phase:'home'};STR=[];stab='team';save();render()};
+  const rb=$('#runback');if(rb)rb.onclick=()=>{STR=[];stab='team';window.__lastSeasonKey=null;startSeason()};
   app.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{stab=b.dataset.tab;season();scrollTo({top:0})});
   app.querySelectorAll('[data-cat]').forEach(b=>b.onclick=()=>{statCat=b.dataset.cat;season()});
   const rp=$('#replay');if(rp)rp.onclick=()=>ceremony();
